@@ -51,8 +51,21 @@ La instalación como app y el modo sin conexión solo funcionan en producción (
 
 ## Idiomas
 
-Español e inglés. La app sigue el idioma del dispositivo (es-MX, es-AR → español; en → inglés; otros → inglés) y se puede cambiar a mano en Perfil, en el inicio y en el registro.
+Español, portugués e inglés. La app sigue el idioma del dispositivo (es-MX, es-AR → español; pt-BR → portugués; en → inglés; otros → inglés) y se puede cambiar a mano en Perfil, en el inicio y en el registro.
 
-Para sumar un idioma: crea `lib/i18n/<id>.ts` (copia `en.ts`), traduce las dinámicas como en `activities-en.ts` y regístralo en `lib/i18n/index.ts`. `npm test` avisa si falta algo en inglés.
+Para sumar un idioma: crea `lib/i18n/<id>.ts` (copia `en.ts`), traduce las dinámicas como en `activities-en.ts` y regístralo en `lib/i18n/index.ts`. `npm test` avisa si falta una traducción.
 
 El nombre e instalación de la app (manifest) siguen en español.
+
+## Conectar Supabase (proyecto nuevo)
+
+1. SQL Editor → pega todo `supabase/instalar.sql` → Run (una sola vez). Si ya habías ejecutado `schema.sql`, ejecuta solo `migracion-etapa10.sql`.
+2. Crea `.env.local` con `NEXT_PUBLIC_SUPABASE_URL` (Project URL) y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (la clave **publishable** o la antigua `anon`). Nunca la `secret` ni la `service_role`.
+3. Authentication → URL Configuration: Site URL `http://localhost:3000`; en Redirect URLs agrega `http://localhost:3000/**`.
+4. Reinicia `npm run dev`.
+
+El correo que trae Supabase solo envía a los miembros de tu organización y muy pocos mensajes por hora. Para vender hace falta configurar un SMTP propio (Authentication → Emails).
+
+## Textos legales
+
+`lib/i18n/legal.ts` es un borrador: completa lo que está entre [corchetes] y haz que lo revise un abogado.

@@ -2,6 +2,7 @@
 import { LangSelect, useI18n } from "@/components/LangProvider";
 import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import { AccountSection } from "@/components/AccountSection";
 import { BackupSection } from "@/components/Backup";
 import { ChildForm } from "@/components/ChildForm";
 import { HabitsEditor } from "@/components/HabitsEditor";
@@ -44,8 +45,8 @@ export default function Perfil() {
       <BackupSection />
       <div className="mt-6 flex justify-between text-sm font-bold">
         <button type="button" className="text-danger underline" onClick={() => confirm(t.confirmDeleteProfile(child.name)) && deleteChild(child.id)}>{t.deleteProfile}</button>
-        {signOut && <button type="button" className="underline" onClick={signOut}>{t.signOut}</button>}
       </div>
+      <AccountSection signOut={signOut} />
       {email && <p className="mt-4 text-center text-sm text-muted">{t.signedInAs} <strong>{email}</strong></p>}
       {!signOut && <p className="mt-4 text-center text-xs text-muted">{t.demoMode}</p>}
     </>

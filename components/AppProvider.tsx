@@ -14,6 +14,7 @@ import { localRepo } from "@/lib/store/local";
 import { supabase, supabaseRepo } from "@/lib/store/supabase";
 import type { Activity, Child, Data, Filters, Note, Rating, Slot } from "@/lib/types";
 import { AuthForm } from "./AuthForm";
+import { AccountSection } from "./AccountSection";
 import { RestoreButton } from "./Backup";
 import { ChildForm } from "./ChildForm";
 import { BottomNav } from "./BottomNav";
@@ -146,7 +147,7 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
     }
   };
 
-  if (!child) return <main className="mx-auto max-w-md space-y-4 p-5"><ChildForm onSave={saveChild} /><LangSelect /><RestoreButton activities={activities} onRestore={restore} />{error && <p role="alert" className="mt-3 text-danger">{error}</p>}</main>;
+  if (!child) return <main className="mx-auto max-w-md space-y-4 p-5"><ChildForm onSave={saveChild} /><LangSelect /><RestoreButton activities={activities} onRestore={restore} /><AccountSection signOut={signOut} />{error && <p role="alert" className="mt-3 text-danger">{error}</p>}</main>;
 
   const isToday = (r: State["routines"][number]) => r.childId === child.id && r.date === date;
   const todayEntry = (itemKey: string) => data.routines.find((r) => isToday(r) && r.itemKey === itemKey);

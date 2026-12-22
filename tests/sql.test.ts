@@ -10,7 +10,7 @@ const A = "00000000-0000-0000-0000-00000000000a", B = "00000000-0000-0000-0000-0
 const as = async (uid: string) => db.exec(`reset role; set request.uid = '${uid}'; set role authenticated;`);
 
 beforeAll(async () => {
-  await db.exec(`create role authenticated; create schema auth;
+  await db.exec(`create role authenticated; create role anon; create schema auth;
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql as $$ select current_setting('request.uid')::uuid $$;
     grant usage on schema auth, public to authenticated;`);
@@ -56,3 +56,26 @@ it("la migración de la etapa 5 se puede repetir", async () => {
   await db.exec(sql("migracion-etapa5.sql"));
   expect((await db.query("select hidden_habits, custom_habits from children")).rows[0]).toEqual({ hidden_habits: [], custom_habits: [] });
 });
+
+it("eliminar la cuenta borra solo la propia, con todos sus datos", async () => {
+  await db.exec("reset role");
+  await db.exec(`insert into children (user_id,name,birth_date,gender) values ('${B}','Teo','2023-01-01','nino')`);
+  await db.exec(sql("migracion-etapa10.sql"));
+  await db.exec("set role anon");
+  await expect(db.exec("select public.delete_my_account()")).rejects.toThrow(/permission denied/);
+  await as(A);
+  await db.exec("select public.delete_my_account()");
+  await db.exec("reset role");
+  expect((await db.query("select id from auth.users")).rows).toEqual([{ id: B }]);
+  expect((await db.query("select name from children")).rows).toEqual([{ name: "Teo" }]);
+  expect((await db.query("select * from activity_logs")).rows).toHaveLength(0);
+});
+
+it("instalar.sql deja un proyecto nuevo completo", async () => {
+  const fresh = new PGlite();
+  await fresh.exec(`create role authenticated; create role anon; create schema auth;
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create function auth.uid() returns uuid language sql as $$ select null::uuid $$;`);
+  await fresh.exec(sql("instalar.sql"));
+  expect((await fresh.query("select id from public.activities")).rows).toHaveLength(ACTIVITIES.length);
+}, 30_000);

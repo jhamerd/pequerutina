@@ -1,7 +1,7 @@
 import type { Activity } from "../types";
 
-type Text = Pick<Activity, "title" | "goal" | "steps"> & { safety?: string };
-const T = (title: string, goal: string, steps: string[], safety?: string): Text =>
+export type ActivityText = Pick<Activity, "title" | "goal" | "steps"> & { safety?: string };
+const T = (title: string, goal: string, steps: string[], safety?: string): ActivityText =>
   ({ title, goal, steps, ...(safety ? { safety } : {}) });
 
 const CONTAINERS = "Use large, clean containers with no lids or sharp edges that never held cleaning products.";
@@ -9,7 +9,7 @@ const FOOD = "Your child eats sitting down, with you. Offer soft pieces and chec
 const SPACE = "Clear the area and stay away from stairs and furniture with sharp corners.";
 const WATER = "Never leave your child alone with water, not even for a moment, and empty the bowl when you finish.";
 
-export const ACTIVITIES_EN: Record<string, Text> = {
+export const ACTIVITIES_EN: Record<string, ActivityText> = {
   "torre-vasos": T("Cup tower", "Hand-eye coordination through stacking",
     ["Put 6 cups on the floor.", "Stack two slowly so your child can watch.", "Let your child keep building the tower.", "Cheer when it falls and build it again."]),
   "meter-sacar": T("The hungry pot", "Practice grabbing, putting in and taking out",

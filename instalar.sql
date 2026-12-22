@@ -1,0 +1,186 @@
+-- Generado con: npm run seed · Para un proyecto NUEVO: pegar todo y ejecutar una sola vez.
+begin;
+
+-- PequeRutina · esquema para Supabase (ejecutar en SQL Editor, luego seed.sql)
+
+create table public.users (
+  id         uuid primary key references auth.users(id) on delete cascade,
+  full_name  text,
+  created_at timestamptz not null default now()
+);
+
+create table public.children (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references public.users(id) on delete cascade,
+  name       text not null check (char_length(name) between 1 and 40),
+  birth_date date not null check (birth_date <= current_date),
+  gender     text not null check (gender in ('nina','nino','sin_especificar')),
+  interests  text[] not null default '{}'
+             check (interests <@ array['arte','movimiento','musica','cuentos','bloques']),
+  hidden_habits text[] not null default '{}',
+  custom_habits jsonb  not null default '[]',
+  created_at timestamptz not null default now()
+);
+create index children_user_idx on public.children(user_id);
+
+create table public.activities (
+  id         text primary key,
+  owner_id   uuid references public.users(id) on delete cascade, -- null = catálogo público
+  title      text not null,
+  skill      text not null check (skill in ('motricidad_fina','motricidad_gruesa','lenguaje','autonomia','creatividad')),
+  goal       text not null,
+  interests  text[] not null,
+  min_months int  not null check (min_months >= 0),
+  max_months int  not null,
+  duration   int  not null check (duration in (10,20,30)),
+  energy     text not null check (energy in ('activa','tranquila')),
+  materials  text[] not null default '{}',
+  steps      text[] not null,
+  safety     text,
+  check (max_months >= min_months)
+);
+
+create table public.daily_routines (
+  id           uuid primary key default gen_random_uuid(),
+  child_id     uuid not null references public.children(id) on delete cascade,
+  routine_date date not null,
+  item_key     text not null,               -- 'habit:dientes-am' | 'act:torre-vasos'
+  slot         text not null check (slot in ('manana','tarde','noche')),
+  activity_id  text references public.activities(id) on delete cascade,
+  completed    boolean not null default false,
+  planned      boolean not null default false, -- agregada a mano a la rutina
+  skip_order   int,                            -- sugerencia cambiada ese día (1, 2, 3…)
+  completed_at timestamptz,
+  unique (child_id, routine_date, item_key)
+);
+
+create table public.activity_logs (
+  id          uuid primary key default gen_random_uuid(),
+  child_id    uuid not null references public.children(id) on delete cascade,
+  log_date    date not null,
+  activity_id text references public.activities(id) on delete cascade,
+  rating      text check (rating in ('encanto','normal','repetir')),
+  note        text check (char_length(note) <= 500),
+  created_at  timestamptz not null default now(),
+  -- o es una calificación (actividad + rating) o es una nota del día
+  check ((activity_id is not null and rating is not null and note is null)
+      or (activity_id is null and rating is null and note is not null))
+);
+create unique index one_rating_per_day on public.activity_logs(child_id, log_date, activity_id);
+create index logs_child_date_idx on public.activity_logs(child_id, log_date desc);
+
+-- Crea la fila en public.users al registrarse
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.users (id, full_name) values (new.id, new.raw_user_meta_data->>'full_name');
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Row Level Security: cada familia solo ve lo suyo
+alter table public.users          enable row level security;
+alter table public.children       enable row level security;
+alter table public.activities     enable row level security;
+alter table public.daily_routines enable row level security;
+alter table public.activity_logs  enable row level security;
+
+create policy "perfil propio" on public.users for all to authenticated
+  using (id = (select auth.uid())) with check (id = (select auth.uid()));
+
+create policy "hijos propios" on public.children for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+create policy "ver catalogo y propias" on public.activities for select to authenticated
+  using (owner_id is null or owner_id = (select auth.uid()));
+create policy "crear propias" on public.activities for insert to authenticated
+  with check (owner_id = (select auth.uid()));
+create policy "editar propias" on public.activities for update to authenticated
+  using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
+create policy "borrar propias" on public.activities for delete to authenticated
+  using (owner_id = (select auth.uid()));
+
+create policy "rutina de mis hijos" on public.daily_routines for all to authenticated
+  using (exists (select 1 from public.children c where c.id = child_id and c.user_id = (select auth.uid())))
+  with check (exists (select 1 from public.children c where c.id = child_id and c.user_id = (select auth.uid())));
+
+create policy "bitacora de mis hijos" on public.activity_logs for all to authenticated
+  using (exists (select 1 from public.children c where c.id = child_id and c.user_id = (select auth.uid())))
+  with check (exists (select 1 from public.children c where c.id = child_id and c.user_id = (select auth.uid())));
+
+grant select, insert, update, delete on
+  public.users, public.children, public.activities, public.daily_routines, public.activity_logs
+  to authenticated;
+
+-- Etapa 10: cada persona puede eliminar su cuenta. Se puede ejecutar más de una vez.
+-- Borra solo al usuario que hace la llamada; sus datos caen en cascada.
+create or replace function public.delete_my_account() returns void
+language sql security definer set search_path = '' as $$
+  delete from auth.users where id = auth.uid();
+$$;
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
+
+-- Generado con: npm run seed
+insert into public.activities (id,title,skill,goal,interests,min_months,max_months,duration,energy,materials,steps,safety) values
+('torre-vasos','Torre de vasos','motricidad_fina','Coordinar ojo y mano al apilar',array['bloques'],12,47,10,'tranquila',array['vasos de plástico'],array['Pon 6 vasos sobre el piso.','Apila dos despacio para que lo vea.','Deja que continúe la torre.','Celebren cuando se caiga y vuelvan a armarla.'],null),
+('meter-sacar','La olla tragona','motricidad_fina','Practicar agarrar, meter y sacar',array['bloques','movimiento'],12,30,10,'tranquila',array['ollas y cucharas','medias'],array['Junta varios pares de medias hechos bolita.','Muéstrale cómo meterlos en la olla.','Volteen la olla y cuenten en voz alta.','Anímale a sacarlos con un cucharón.'],null),
+('animales-sonidos','¿Cómo hace el animal?','lenguaje','Imitar sonidos y ampliar vocabulario',array['cuentos','musica'],12,35,10,'tranquila','{}',array['Siéntense frente a frente.','Nombra un animal y haz su sonido.','Espera a que lo imite.','Añade un gesto o movimiento para cada animal.'],null),
+('cuento-senala','Señala y nombra','lenguaje','Reconocer y nombrar objetos',array['cuentos'],12,35,10,'tranquila',array['libros o cuentos'],array['Elijan un libro con dibujos grandes.','Pregunta: «¿Dónde está el perro?».','Espera a que señale y repite el nombre.','Amplía la frase: «Sí, el perro marrón corre».'],null),
+('tunel-sillas','Túnel de aventuras','motricidad_gruesa','Gatear, agacharse y orientarse',array['movimiento'],12,47,20,'activa',array['sábana o manta','sillas'],array['Separa dos sillas firmes y cubre con una sábana.','Pon su peluche al otro lado.','Invítale a cruzar gateando.','Asómate por el otro extremo para recibirle.'],'Usa sillas estables y quédate al lado para que no jale la sábana.'),
+('baile-pausa','Baile y estatua','motricidad_gruesa','Control del cuerpo y atención',array['musica','movimiento'],18,95,10,'activa','{}',array['Canten o pongan música sin video.','Bailen libremente.','Al detener la música, todos quedan como estatuas.','Deja que el niño dirija la siguiente ronda.'],null),
+('cocinita','Mi pequeña cocina','creatividad','Juego simbólico e imitación',array['arte','cuentos'],18,59,20,'tranquila',array['ollas y cucharas'],array['Dale ollas y cucharones limpios.','Pregunta qué van a cocinar hoy.','Prueba su «comida» y describe el sabor.','Sirvan la mesa para sus peluches.'],null),
+('medias-pares','Cazadores de medias','autonomia','Ayudar en casa y comparar',array['movimiento'],24,59,10,'tranquila',array['medias'],array['Mezcla 4 pares de medias.','Muestra una y pídele que busque su pareja.','Junten cada par.','Guarden las medias en su cajón.'],null),
+('pintar-agua','Pintor de agua','creatividad','Trazos libres sin ensuciar',array['arte'],18,59,20,'tranquila',array['brocha o pincel grande','recipiente con agua'],array['Pon un poco de agua en un recipiente.','Vayan al patio o a una pared que pueda mojarse.','Pinten líneas, círculos y su nombre.','Observen cómo desaparecen al secarse.'],'No dejes al niño solo con agua, ni un momento, y vacía el recipiente al terminar.'),
+('instrumentos-cocina','Orquesta de cocina','creatividad','Explorar ritmos fuerte y suave',array['musica'],12,59,10,'activa',array['ollas y cucharas'],array['Volteen dos o tres ollas.','Toquen fuerte y luego muy suave.','Marca un ritmo corto para que lo imite.','Canten su canción favorita con la orquesta.'],null),
+('camino-cinta','Camino del equilibrista','motricidad_gruesa','Equilibrio y coordinación',array['movimiento'],30,95,20,'activa',array['cinta adhesiva'],array['Pega en el piso una línea recta y otra en zigzag.','Caminen por la línea sin salirse.','Prueben de puntitas, de lado y hacia atrás.','Lleven un peluche en la cabeza como reto.'],'Despeja muebles con esquinas cerca del camino y guarda la cinta al terminar.'),
+('pelota-medias','Encesta la media','motricidad_gruesa','Puntería y fuerza controlada',array['movimiento'],30,95,10,'activa',array['medias','caja de cartón'],array['Hagan bolitas con medias.','Coloca la caja a un paso de distancia.','Lancen por turnos y cuenten los aciertos.','Aleja la caja un paso en cada ronda.'],null),
+('rasgado','Collage de papel rasgado','motricidad_fina','Fortalecer los dedos para escribir',array['arte'],36,83,20,'tranquila',array['papel o revistas','goma en barra'],array['Rasguen papeles de colores en trozos.','Dibuja una figura grande en una hoja.','Peguen los trozos dentro de la figura.','Pónganle nombre a la obra y exhíbanla.'],'Acompaña el uso de la goma y evita que la lleve a la boca.'),
+('pinzas-colores','Rescate con pinzas','motricidad_fina','Fuerza de pinza (pulgar e índice)',array['bloques','movimiento'],36,71,10,'tranquila',array['pinzas de ropa','caja de cartón'],array['Coloca pinzas en el borde de una caja.','Pídele que las retire usando dos dedos.','Ahora que las vuelva a poner una por una.','Cuenten cuántas logra seguidas.'],null),
+('titeres-media','Teatro de títeres','lenguaje','Narrar y expresar emociones',array['cuentos','arte'],36,95,20,'tranquila',array['medias'],array['Pónganse una media en la mano: ¡ya es un personaje!','Elijan nombre y voz para cada títere.','Inventen un problema y cómo resolverlo.','Presenten la función detrás de una silla.'],null),
+('construye-caja','Ciudad de cartón','creatividad','Planear y construir',array['bloques','arte'],36,95,30,'tranquila',array['caja de cartón','crayones o colores','cinta adhesiva'],array['Decidan qué lugar van a construir.','Dibujen puertas y ventanas en las cajas.','Unan las piezas con cinta.','Recorran la ciudad con sus juguetes.'],'Si hay que cortar cartón, lo hace un adulto.'),
+('busqueda-colores','Búsqueda del color','lenguaje','Nombrar colores y describir',array['movimiento'],30,71,10,'activa','{}',array['Di un color en voz alta.','El niño busca y toca algo de ese color.','Pídele que diga qué es el objeto.','Cambien: ahora él dice el color.'],null),
+('ayudante-lavado','Lavamos juntos','autonomia','Seguir una secuencia y cuidar sus cosas',array['movimiento'],36,95,20,'tranquila',array['recipiente con agua','juguetes de plástico'],array['Preparen agua con un poco de jabón.','Lava un juguete mientras él observa.','Enjuaguen juntos.','Sequen y guarden cada juguete.'],'No dejes al niño solo con agua, ni un momento, y vacía el recipiente al terminar.'),
+('cuento-caja','La caja de las historias','lenguaje','Crear relatos con inicio y final',array['cuentos'],42,95,20,'tranquila',array['caja de cartón','juguetes de plástico'],array['Metan 4 juguetes en una caja.','Saca uno y empieza: «Había una vez…».','Él saca el siguiente y continúa.','Terminen juntos cuando salga el último.'],null),
+('mural','Mural gigante','creatividad','Expresión libre a gran escala',array['arte'],30,95,30,'tranquila',array['papel o revistas','crayones o colores','cinta adhesiva'],array['Peguen varias hojas en el piso o la pared.','Elijan un tema: su familia, la selva, el mar.','Dibujen al mismo tiempo, cada uno en un lado.','Que cuente qué pasa en el mural.'],null),
+('yoga-animales','Yoga de los animales','motricidad_gruesa','Calma, equilibrio y respiración',array['movimiento','cuentos'],36,95,10,'tranquila','{}',array['Estírense como un gato.','Párense en un pie como una garza.','Háganse bolita como una tortuga.','Respiren 5 veces inflando la barriga como globo.'],null),
+('cancion-nueva','Inventa la canción','lenguaje','Rimas y memoria auditiva',array['musica'],36,95,10,'tranquila','{}',array['Elijan una melodía conocida.','Cambien la letra usando su nombre.','Busquen dos palabras que rimen.','Cántenla dos veces con gestos.'],null),
+('circuito','Circuito de retos','motricidad_gruesa','Planificar movimientos y resistencia',array['movimiento'],48,95,30,'activa',array['cinta adhesiva','sillas','medias'],array['Diseñen juntos 4 estaciones: saltar, gatear, lanzar y equilibrar.','Marquen cada una con cinta.','Recorran el circuito contando en voz alta.','Que proponga una estación nueva.'],'Usa sillas estables y no permitas treparlas.'),
+('sandwich','Chef de refrigerio','autonomia','Preparar algo por sí mismo',array['arte'],48,95,20,'tranquila',array['pan y fruta'],array['Lávense las manos.','Que elija los ingredientes.','Arme su refrigerio y forme una cara con la fruta.','Coman juntos y limpien la mesa.'],'Los cuchillos los usa un adulto. Revisa alergias y corta fruta redonda (uvas) a lo largo.'),
+('tienda','La tiendita de casa','autonomia','Sumar, pedir y agradecer',array['cuentos','bloques'],54,95,30,'tranquila',array['envases vacíos','papel o revistas','crayones o colores'],array['Ordenen envases limpios como productos.','Dibujen precios y billetes.','Uno vende y otro compra.','Calculen el vuelto y cambien de rol.'],'Usa envases limpios, sin bordes filosos y que no hayan tenido productos de limpieza.'),
+('diario-dibujo','Mi cómic del día','lenguaje','Ordenar ideas y escribir',array['arte','cuentos'],60,95,20,'tranquila',array['papel o revistas','crayones o colores'],array['Dobla una hoja en 4 cuadros.','Que dibuje 4 momentos de su día.','Añadan globos de texto.','Léanlo juntos en voz alta.'],null),
+('puente','Ingenieros de puentes','creatividad','Probar, fallar y mejorar',array['bloques'],54,95,30,'tranquila',array['vasos de plástico','caja de cartón','juguetes de plástico'],array['Separen dos torres de vasos.','Crucen un cartón como puente.','Pongan juguetes encima uno por uno.','Rediseñen para que aguante más.'],null),
+('origami','Barquito de papel','motricidad_fina','Precisión y seguir instrucciones',array['arte','bloques'],60,95,20,'tranquila',array['papel o revistas'],array['Dobla tu hoja mientras él dobla la suya.','Doblen por la mitad y lleven las esquinas al centro.','Suban los bordes y abran en forma de sombrero; repitan hasta el barco.','Decoren y hagan una regata sobre la mesa.'],null),
+('mimica','Adivina con mímica','lenguaje','Comunicación no verbal y vocabulario',array['cuentos','movimiento'],48,95,10,'activa','{}',array['Piensa en un animal u oficio sin decirlo.','Actúalo sin hablar.','El niño adivina y luego actúa él.','Jueguen 3 rondas cada uno.'],null),
+('ritmo-palmas','Eco de ritmos','creatividad','Memoria auditiva y ritmo',array['musica'],48,95,10,'tranquila','{}',array['Aplaude un patrón corto.','Él lo repite como un eco.','Sumen golpes en piernas y pies.','Ahora él inventa y tú repites.'],null),
+('mi-cuerpo','¿Dónde está tu nariz?','lenguaje','Reconocer las partes del cuerpo',array['cuentos','movimiento'],12,35,10,'tranquila','{}',array['Siéntate frente a él.','Toca tu nariz y nómbrala.','Pregunta: «¿Dónde está tu nariz?».','Sigan con ojos, orejas, manos y pies.'],null),
+('imita-me','El espejo divertido','motricidad_gruesa','Imitar movimientos del cuerpo',array['movimiento'],12,47,10,'activa','{}',array['Párense frente a frente.','Haz un movimiento lento: aplaudir o levantar los brazos.','Espera a que lo copie y celébralo.','Ahora copia tú lo que él haga.'],'Despeja el espacio y aléjense de escaleras y muebles con esquinas.'),
+('cancion-gestos','Canción con gestos','lenguaje','Unir palabras con acciones',array['musica'],12,47,10,'tranquila','{}',array['Elige una canción infantil que ya conozcan.','Cántala despacio con un gesto para cada frase.','Haz una pausa para que complete una palabra o gesto.','Repítanla: repetir ayuda a aprender.'],null),
+('persecucion','¡Que te atrapo!','motricidad_gruesa','Caminar, correr y detenerse',array['movimiento'],15,59,10,'activa','{}',array['Avisa con voz divertida: «¡Te voy a atrapar!».','Persíguelo despacio dejando que se aleje.','Atrápalo con un abrazo suave.','Cambien: ahora él te persigue a ti.'],'Despeja el espacio y aléjense de escaleras y muebles con esquinas.'),
+('animales-mueve','Caminamos como animales','motricidad_gruesa','Fuerza y coordinación de todo el cuerpo',array['movimiento','cuentos'],18,71,10,'activa','{}',array['Caminen como oso, con manos y pies.','Salten o agáchense como sapos.','Caminen de puntitas como jirafas.','Que él elija el siguiente animal.'],'Despeja el espacio y aléjense de escaleras y muebles con esquinas.'),
+('montana-cojines','Montaña de cojines','motricidad_gruesa','Equilibrio al trepar y bajar',array['movimiento'],12,47,20,'activa',array['cojines'],array['Pongan los cojines en el piso, lejos de muebles.','Invítale a subir gateando.','Enséñale a bajar sentado o de espaldas.','Escondan un peluche en la cima.'],'Quédate al lado todo el tiempo y arma la montaña solo sobre el piso, nunca sobre camas o sillones.'),
+('escondite-peluche','¿Dónde está el peluche?','lenguaje','Buscar y entender «arriba, abajo, detrás»',array['cuentos','movimiento'],12,47,10,'tranquila',array['juguetes de plástico'],array['Muestra un juguete grande.','Escóndelo a la vista, por ejemplo detrás de una silla.','Pregunta dónde está y den pistas: «debajo», «detrás».','Que él lo esconda para que lo busques.'],null),
+('guardar-caja','Todo a su casa','autonomia','Guardar por sí mismo',array['bloques'],12,47,10,'tranquila',array['caja de cartón','juguetes de plástico'],array['Pon una caja grande abierta.','Guarda un juguete diciendo «a su casa».','Entrégale otro para que lo guarde.','Aplaudan cuando no quede ninguno.'],'Retira grapas y cintas sueltas de la caja.'),
+('ropa-canasta','Ayudante de la ropa','autonomia','Seguir indicaciones sencillas',array['movimiento'],12,35,10,'tranquila',array['medias','caja de cartón'],array['Esparce algunas medias grandes.','Pídele: «Trae una media y ponla en la caja».','Nombra el color de cada una.','Carguen juntos la caja a su lugar.'],null),
+('me-visto','Yo me lo pongo','autonomia','Ponerse y quitarse prendas',array['movimiento'],18,59,10,'tranquila',array['medias'],array['Siéntense en el piso con medias grandes.','Muestra cómo abrirla con las dos manos.','Ayúdale a meter la punta del pie y que él jale.','Ahora que se las quite solo.'],null),
+('limpio-mesa','Limpiamos juntos','autonomia','Participar en las tareas de casa',array['movimiento'],18,59,10,'tranquila',array['trapos'],array['Dale un trapo pequeño, seco o apenas húmedo con agua.','Limpia tú una parte de la mesa.','Que él limpie la suya con movimientos circulares.','Muéstrale lo limpio que quedó y agradécele.'],'Sin productos de limpieza: solo agua.'),
+('platano','Pelo mi fruta','autonomia','Comer con más independencia',array['arte'],18,47,10,'tranquila',array['pan y fruta'],array['Lávense las manos.','Abre un poco la cáscara de un plátano.','Que él termine de pelarlo.','Coman juntos y lleven la cáscara a la basura.'],'Que coma sentado y contigo. Ofrece trozos blandos y revisa alergias; los cuchillos los usa un adulto.'),
+('envases-bolos','Boliche de envases','motricidad_gruesa','Lanzar o rodar con dirección',array['movimiento','bloques'],18,71,20,'activa',array['envases vacíos','medias'],array['Paren 5 envases en el piso.','Hagan una pelota con medias.','Rueden la pelota para derribarlos.','Cuenten los caídos y vuelvan a armar.'],'Usa envases grandes y limpios, sin tapas ni bordes filosos, que no hayan tenido productos de limpieza.'),
+('tambor-envases','Tambores de casa','creatividad','Descubrir sonidos distintos',array['musica'],12,47,10,'activa',array['envases vacíos','ollas y cucharas'],array['Pongan envases y ollas boca abajo.','Golpeen cada uno y escuchen.','Pregunta cuál suena más fuerte.','Toquen mientras cantan.'],'Usa envases grandes y limpios, sin tapas ni bordes filosos, que no hayan tenido productos de limpieza.'),
+('garabatos','Mis primeros trazos','motricidad_fina','Sujetar el crayón y dejar huella',array['arte'],15,41,10,'tranquila',array['papel o revistas','crayones o colores'],array['Pega o sujeta una hoja grande.','Ofrécele un crayón grueso.','Haz un trazo y espera el suyo.','Nombra lo que ves: «una línea larga».'],'Crayones gruesos, siempre contigo al lado para que no los muerda ni camine con ellos.'),
+('hojear','Paso las páginas','motricidad_fina','Precisión de dedos y gusto por los libros',array['cuentos'],12,35,10,'tranquila',array['libros o cuentos'],array['Elijan un libro de tapa dura.','Muéstrale cómo pasar una hoja despacio.','Déjale pasar las siguientes.','Comenten un dibujo de cada página.'],null),
+('trasvase','Agua de aquí para allá','motricidad_fina','Controlar las manos al verter',array['movimiento'],18,59,20,'tranquila',array['vasos de plástico','recipiente con agua'],array['Pongan el recipiente en el patio o sobre una toalla.','Llena un vaso y pásalo a otro despacio.','Que lo intente él, sin importar lo derramado.','Sequen juntos al terminar.'],'No dejes al niño solo con agua, ni un momento, y vacía el recipiente al terminar.'),
+('manitos','Manitos limpias','autonomia','Aprender la rutina de lavarse las manos',array['musica','movimiento'],12,59,10,'tranquila','{}',array['Vayan juntos al lavamanos.','Mojen las manos y pongan un poco de jabón.','Froten palmas, dorsos y dedos mientras cantan.','Enjuaguen y sequen juntos; la próxima vez, que empiece él.'],'Sostenlo bien, revisa que el agua no esté caliente y no lo dejes solo en el baño.'),
+('semaforo','Semáforo','motricidad_gruesa','Escuchar y frenar a tiempo',array['movimiento','musica'],36,95,10,'activa','{}',array['«Verde» es caminar, «amarillo» es ir lento y «rojo» es quedarse quieto.','Practiquen los tres colores.','Cambia de color sin avisar.','Que él dirija el semáforo.'],'Despeja el espacio y aléjense de escaleras y muebles con esquinas.'),
+('simon-dice','Simón dice','lenguaje','Comprender instrucciones de varios pasos',array['cuentos','movimiento'],42,95,10,'activa','{}',array['Explica: solo se obedece si empiezas con «Simón dice».','Da órdenes sencillas.','Añade dos acciones seguidas para subir el reto.','Cambien de rol.'],'Despeja el espacio y aléjense de escaleras y muebles con esquinas.'),
+('isla-cojines','El piso es el mar','motricidad_gruesa','Saltar con control y equilibrio',array['movimiento'],42,95,20,'activa',array['cojines'],array['Separen cojines como islas, a pasos cortos.','Crucen de isla en isla sin tocar el mar.','Rescaten un peluche al otro lado.','Cambien las islas de lugar.'],'Solo sobre el piso y sin calcetines resbalosos. Aleja muebles con esquinas.'),
+('cama-equipo','Tiendo mi cama','autonomia','Cuidar su propio espacio',array['movimiento'],36,95,10,'tranquila',array['sábana o manta','cojines'],array['Extiendan la manta juntos, cada uno de un lado.','Que él alise las arrugas.','Coloque la almohada o los cojines.','La próxima vez, que empiece él.'],null),
+('mesa-familia','Pongo la mesa','autonomia','Contar y organizar',array['arte'],42,95,10,'tranquila',array['vasos de plástico'],array['Cuenten cuántas personas van a comer.','Que reparta un vaso por persona.','Sumen cucharas y servilletas.','Revisen juntos que nadie se quede sin nada.'],null),
+('gratitud','Tres cosas lindas','lenguaje','Expresar lo que siente y agradecer',array['cuentos'],36,95,10,'tranquila','{}',array['Siéntense juntos en un lugar tranquilo.','Cuenta algo bueno de tu día.','Que él cuente tres cosas que le gustaron.','Pregunta cómo se sintió con cada una.'],null),
+('plantas','Cuidador de plantas','autonomia','Asumir una responsabilidad',array['arte'],36,95,10,'tranquila',array['vasos de plástico','trapos'],array['Elijan una planta de casa que no sea tóxica.','Revisen con el dedo si la tierra está seca.','Rieguen con medio vaso de agua.','Limpien sus hojas con un trapo suave.'],'Verifica que la planta no sea tóxica y que se lave las manos al terminar.')
+on conflict (id) do update set title=excluded.title, skill=excluded.skill, goal=excluded.goal, interests=excluded.interests,
+  min_months=excluded.min_months, max_months=excluded.max_months, duration=excluded.duration, energy=excluded.energy,
+  materials=excluded.materials, steps=excluded.steps, safety=excluded.safety;
+
+commit;
