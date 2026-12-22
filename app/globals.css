@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #faf9f6;
+  --color-sage: #8fb9a8;
+  --color-peach: #f2b880;
+  --color-sky: #92b4ec;
+  --color-ink: #2f3b36;
+  --color-muted: #5f6b66;
+  --color-line: #ebe7df;
+  --color-danger: #a33a2a;
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+}
+
+body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--color-sky); outline-offset: 2px; }
+.pop { animation: pop 0.35s ease-out; }
+@keyframes pop { 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } * { transition: none !important; } }
