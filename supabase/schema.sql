@@ -14,6 +14,8 @@ create table public.children (
   gender     text not null check (gender in ('nina','nino','sin_especificar')),
   interests  text[] not null default '{}'
              check (interests <@ array['arte','movimiento','musica','cuentos','bloques']),
+  hidden_habits text[] not null default '{}',
+  custom_habits jsonb  not null default '[]',
   created_at timestamptz not null default now()
 );
 create index children_user_idx on public.children(user_id);
@@ -43,6 +45,8 @@ create table public.daily_routines (
   slot         text not null check (slot in ('manana','tarde','noche')),
   activity_id  text references public.activities(id) on delete cascade,
   completed    boolean not null default false,
+  planned      boolean not null default false, -- agregada a mano a la rutina
+  skip_order   int,                            -- sugerencia cambiada ese día (1, 2, 3…)
   completed_at timestamptz,
   unique (child_id, routine_date, item_key)
 );

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/nunito";
 import "./globals.css";
+import { LangProvider } from "@/components/LangProvider";
 import { RegisterSW } from "@/components/RegisterSW";
 
 export const metadata: Metadata = {
@@ -12,5 +13,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#faf9f6", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="es"><body><RegisterSW />{children}</body></html>;
+  return <html lang="es"><body><RegisterSW /><LangProvider>{children}</LangProvider></body></html>;
 }

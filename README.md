@@ -1,68 +1,58 @@
-# PequeRutina
+# PequeRutina · MVP
 
-PWA móvil-first para planificar rutinas diarias y dinámicas **sin pantallas** para niños de 1 a 7 años.
-
-## Qué incluye
-- **Hoy:** hasta 3 dinámicas sugeridas por edad, filtros de tiempo (`≤ 10/20/30 min`), energía, *Sin materiales* o *En casa*, motivo de recomendación, botón para cambiar sugerencia y notas/hitos del día editables.
-- **Dinámicas:** catálogo curado de **48 dinámicas** (cubriendo las 5 áreas de desarrollo desde los 12 meses), buscador, filtro por área, planificación directa a la rutina de hoy (**Mañana / Tarde / Noche**) y creación/edición de **dinámicas propias** de la familia.
-- **Rutina:** línea de tiempo por franjas con barra de progreso, hábitos adaptativos y personalizables por hijo, y pasos/materiales/calificación desplegables sin salir de la rutina.
-- **Perfil:** gestión multi-hijo (con selector rápido en cabecera), resumen semanal de los últimos 7 días con racha y balance por áreas, y bitácora editable.
+PWA para planificar rutinas y dinámicas sin pantallas (1 a 7 años).
 
 ## Probar en tu computadora (modo demo, sin configurar nada)
 Requiere Node 20.9 o superior.
 
-```bash
-npm install
-npm run dev        # servidor de desarrollo en http://localhost:3000
-```
+    npm install
+    npm run dev        # http://localhost:3000
 
-Para probar exactamente como en producción:
+En modo demo los datos quedan solo en el navegador.
 
-```bash
-npm run build
-npm run start      # servidor de producción en http://localhost:3000
-```
+## Respaldo
+En *Perfil* puedes descargar y restaurar un archivo con perfiles, rutinas, calificaciones y notas.
+En modo demo es la única copia fuera del navegador, y sirve para pasar los datos a otro dispositivo.
 
-En modo demo los datos quedan solo en el navegador (`localStorage`).
-
-## Conectar Supabase (opcional para sincronizar entre dispositivos)
-1. Crea un proyecto en [supabase.com](https://supabase.com).
-2. En SQL Editor ejecuta `supabase/schema.sql` y luego `supabase/seed.sql` (48 dinámicas).
-3. Copia `.env.example` como `.env.local` y pega `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (nunca la `service_role`).
+## Conectar Supabase
+1. Crea un proyecto en supabase.com.
+2. En SQL Editor ejecuta `supabase/schema.sql` y luego `supabase/seed.sql`.
+3. Copia `.env.example` como `.env.local` y pega la URL y la clave anónima (nunca la `service_role`).
 4. Si la confirmación por correo está activa, configura en Authentication la URL del sitio.
 
-## Subir a GitHub y desplegar en un servidor de prueba (Vercel)
-1. Crea un repositorio vacío en GitHub y enlázalo:
-   ```bash
-   git remote add origin https://github.com/TU_USUARIO/pequerutina.git
-   git push -u origin main
-   ```
-2. Importa el repositorio en [vercel.com](https://vercel.com) (detecta Next.js automáticamente).
-3. Si vas a usar Supabase, agrega `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en *Environment Variables* (si las dejas vacías, Vercel desplegará en modo demo).
-4. La instalación como PWA y el Service Worker se activan automáticamente en HTTPS de producción.
+## Desplegar en Vercel
+Sube la carpeta a un repositorio, impórtalo en Vercel y agrega las dos variables de entorno.
+La instalación como app y el modo sin conexión solo funcionan en producción (HTTPS).
 
 ## Estructura
-- `app/(tabs)/` — Hoy, Dinámicas, Rutina, Perfil
-- `app/api/generar/` — Endpoint reservado para IA (Fase 2, exige JWT y responde 501)
-- `components/` — `AppProvider`, `ActivityCard`, `Timeline`, `Filters`, `CustomActivityForm`, `WeeklySummary`, `ChildSwitcher`, `NoteBox`, `ChildForm`, `AuthForm`
-- `lib/` — `activities` (catálogo), `recommend` (motor), `habits`, `routine`, `stats`, `dates`, `store/` (demo o Supabase)
-- `supabase/` — `schema.sql` (tablas + RLS) y `seed.sql`
-- `tests/` — motor de recomendación, hábitos, resumen semanal y políticas RLS en PGlite
+    app/(tabs)/      Hoy, Dinámicas, Rutina, Perfil
+    app/api/generar  Endpoint para la IA (Fase 2, responde 501)
+    components/      ActivityCard, Timeline, Filters, ChildForm, AppProvider…
+    lib/             activities (catálogo), recommend (motor), habits, store/ (demo o Supabase)
+    supabase/        schema.sql (tablas + RLS), seed.sql
+    tests/           motor de recomendación y políticas RLS
 
 ## Comandos
-```bash
-npm test            # pruebas unitarias y RLS (Vitest + PGlite)
-npm run typecheck   # verificación estricta de TypeScript
-npm run build       # compilación de producción
-npm run seed        # regenera supabase/seed.sql tras editar lib/activities.ts
-```
+    npm test            # pruebas
+    npm run typecheck
+    npm run seed        # regenera seed.sql tras editar lib/activities.ts
 
 ## Cómo recomienda
 - La edad, el tiempo, la energía y los materiales son filtros estrictos.
-- Los intereses y las calificaciones de días anteriores ordenan los resultados con ventanas de caducidad y tope por área; lo completado en los últimos 3 días baja de prioridad salvo si pediste repetirlo.
+- Los intereses y las calificaciones de días anteriores ordenan los resultados;
+  lo hecho en los últimos 3 días baja de prioridad.
 - El género solo se guarda en el perfil: no limita qué juegos se muestran.
 
-## Antes de publicar para familias externas
+## Antes de publicar para familias
 - Que un profesional de educación inicial revise el catálogo y sus edades.
-- Publicar política de privacidad y consentimiento (se guardan datos de menores; en Perú aplica la Ley N.° 29733).
-- Agregar recuperación de contraseña, borrado completo de cuenta y soporte offline completo en modo Supabase.
+- Publica una política de privacidad: se guardan datos de menores
+  (en Perú aplica la Ley N.° 29733 de protección de datos personales).
+- Falta: recuperación de contraseña y borrado de la cuenta completa.
+
+## Idiomas
+
+Español e inglés. La app sigue el idioma del dispositivo (es-MX, es-AR → español; en → inglés; otros → inglés) y se puede cambiar a mano en Perfil, en el inicio y en el registro.
+
+Para sumar un idioma: crea `lib/i18n/<id>.ts` (copia `en.ts`), traduce las dinámicas como en `activities-en.ts` y regístralo en `lib/i18n/index.ts`. `npm test` avisa si falta algo en inglés.
+
+El nombre e instalación de la app (manifest) siguen en español.
