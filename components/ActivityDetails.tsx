@@ -7,15 +7,20 @@ import type { Activity, Rating } from "@/lib/types";
 import { useApp } from "./AppProvider";
 
 const PHOTOS = (process.env.GUIDE_PHOTOS ?? "").split(",");
+const VIDEOS = (process.env.GUIDE_VIDEOS ?? "").split(",");
 const ICONS = { encanto: Heart, normal: Meh, repetir: RotateCcw } as const;
 
 export function ActivityDetails({ activity: a }: { activity: Activity }) {
   const { t, lang } = useI18n();
+  const image = FREE_IDS.includes(a.id) || PHOTOS.includes(a.id) ? `/guias/${a.id}.${PHOTOS.includes(a.id) ? "jpg" : "svg"}` : undefined;
   return (
     <>
-      {(FREE_IDS.includes(a.id) || PHOTOS.includes(a.id)) && (
+      {VIDEOS.includes(a.id) ? (
+        // preload="none": el video solo se descarga cuando la familia toca reproducir.
+        <video key={a.id} src={`/guias/${a.id}.mp4`} poster={image} controls playsInline preload="none" aria-label={a.title} className="aspect-[4/3] w-full rounded-2xl bg-cream object-contain" />
+      ) : image && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/guias/${a.id}.${PHOTOS.includes(a.id) ? "jpg" : "svg"}`} alt={a.title} width={400} height={290} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+        <img src={image} alt={a.title} width={400} height={290} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
       )}
       <div>
         <h3 className="mb-1 font-extrabold">{t.materialsTitle}</h3>
