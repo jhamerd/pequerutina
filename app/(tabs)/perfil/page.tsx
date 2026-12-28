@@ -1,6 +1,9 @@
 "use client";
 import { LangSelect, useI18n } from "@/components/LangProvider";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Upsell } from "@/components/Upsell";
 import { useApp } from "@/components/AppProvider";
 import { AccountSection } from "@/components/AccountSection";
 import { BackupSection } from "@/components/Backup";
@@ -11,9 +14,10 @@ import { WeekSummary } from "@/components/WeekSummary";
 import { Chip, PageTitle } from "@/components/ui";
 
 export default function Perfil() {
-  const { child, children, selectChild, saveChild, deleteChild, data, activities, signOut, email } = useApp();
+  const { child, children, selectChild, saveChild, deleteChild, data, activities, signOut, email, premium } = useApp();
   const { t, locale } = useI18n();
   const fmt = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short" });
+  const router = useRouter();
   const [adding, setAdding] = useState(false);
   const history = [
     ...data.notes.filter((n) => n.childId === child.id).map((n) => ({ key: n.id, date: n.date, note: n, text: "" })),
@@ -28,9 +32,10 @@ export default function Perfil() {
       <PageTitle title={t.nav.profile} />
       <div className="mb-4 flex flex-wrap gap-2">
         {children.map((c) => <Chip key={c.id} active={!adding && c.id === child.id} onClick={() => { setAdding(false); selectChild(c.id); }}>{c.name}</Chip>)}
-        <Chip active={adding} onClick={() => setAdding(true)}>{t.add}</Chip>
+        <Chip active={adding} onClick={() => (premium || !children.length ? setAdding(true) : router.push("/premium"))}>{t.add}</Chip>
       </div>
-      {!adding && <WeekSummary />}
+      {!adding && (premium ? <WeekSummary /> : <Upsell />)}
+      {signOut && <Link href="/premium" className="mb-4 block font-bold underline">{t.pay.myPlan}</Link>}
       <ChildForm key={adding ? "new" : child.id} initial={adding ? undefined : child} onSave={(c) => { saveChild(c); setAdding(false); }} />
       {!adding && <HabitsEditor key={`habitos-${child.id}`} />}
       <h2 className="mt-6 mb-2 text-lg font-extrabold">{t.journalOf(child.name)}</h2>

@@ -69,3 +69,34 @@ El correo que trae Supabase solo envía a los miembros de tu organización y muy
 ## Textos legales
 
 `lib/i18n/legal.ts` es un borrador: completa lo que está entre [corchetes] y haz que lo revise un abogado.
+
+## Planes y cobro (solo Perú)
+
+Gratis: 1 perfil y 12 dinámicas. Premium: S/ 14.90 al mes o S/ 99 al año, con 7 días de prueba. Los precios están en `lib/planes.ts`.
+
+Base de datos existente: ejecuta `supabase/migracion-etapa11.sql`.
+
+Para cobrar (modo prueba):
+1. Mercado Pago Developers → crea una aplicación de Suscripciones y usuarios de prueba (vendedor y comprador).
+2. Publica la app en una dirección https (Mercado Pago no puede avisar a `localhost`).
+3. Variables del servidor: `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`, `APP_URL`.
+4. En la aplicación de Mercado Pago → Webhooks: URL `APP_URL/api/pagos/aviso`, evento "Planes y suscripciones".
+
+Probar Premium sin cobrar (SQL Editor; borra la fila después):
+
+```sql
+insert into public.subscriptions (user_id, mp_preapproval_id, plan, status, paid_until)
+select id, 'prueba-manual', 'anual', 'cancelled', now() + interval '30 days' from auth.users where email = 'TU_CORREO'
+on conflict (user_id) do update set paid_until = excluded.paid_until;
+-- quitar: delete from public.subscriptions where mp_preapproval_id = 'prueba-manual';
+```
+
+Pendiente antes de vender: las dinámicas Premium aún viajan dentro del código de la app (las usa el modo demo).
+
+## Libro de Reclamaciones
+
+- Página pública: `/libro-de-reclamaciones`. Las hojas quedan en Supabase → Table Editor → `complaints`.
+- Responde en máximo **15 días hábiles** (`due_date`) y anota la respuesta en `provider_response` y `responded_at`. La respuesta se envía por correo desde tu cuenta.
+- Copia automática por correo (al consumidor y a ti): en Vercel agrega `SMTP_PASS` (contraseña de aplicación de Gmail) y opcionalmente `SMTP_USER`.
+- **Pendiente:** completa el domicilio fiscal en `lib/empresa.ts`.
+- En una base ya instalada ejecuta `supabase/migracion-etapa12.sql`.

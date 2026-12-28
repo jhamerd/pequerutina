@@ -5,12 +5,13 @@ import { ActivityCard } from "@/components/ActivityCard";
 import { useApp } from "@/components/AppProvider";
 import { FilterBar } from "@/components/Filters";
 import { NoteBox } from "@/components/NoteBox";
+import { Upsell } from "@/components/Upsell";
 import { PageTitle } from "@/components/ui";
 import { ageLabel } from "@/lib/dates";
 import { reason } from "@/lib/recommend";
 
 export default function Hoy() {
-  const { child, months, picks, setFilters, date, data, canSwap, swapped, swap, undoSwaps, isDone } = useApp();
+  const { child, months, picks, setFilters, date, data, canSwap, swapped, swap, undoSwaps, isDone, premium } = useApp();
   const { t, lang } = useI18n();
   return (
     <>
@@ -24,7 +25,7 @@ export default function Hoy() {
               <ActivityCard activity={a} />
               <div className="flex min-h-10 items-center justify-between gap-2 px-2">
                 <span className="text-xs text-muted">{why}</span>
-                {canSwap && !isDone(`act:${a.id}`) && (
+                {premium && canSwap && !isDone(`act:${a.id}`) && (
                   <button type="button" onClick={() => swap(a.id)} aria-label={t.changeSuggestion(a.title)}
                     className="flex min-h-10 shrink-0 items-center gap-1 text-sm font-bold underline">
                     <RefreshCw size={14} aria-hidden />{t.change}
@@ -47,6 +48,7 @@ export default function Hoy() {
           <button type="button" className="mt-1 font-bold underline" onClick={() => setFilters({ time: null, energy: null, materials: null })}>{t.clearFilters}</button>
         </div>
       )}
+      {!premium && <Upsell />}
       <NoteBox />
     </>
   );

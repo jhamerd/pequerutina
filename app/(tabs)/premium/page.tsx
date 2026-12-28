@@ -1,0 +1,81 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
+import { Check } from "lucide-react";
+import { useApp } from "@/components/AppProvider";
+import { useI18n } from "@/components/LangProvider";
+import { PageTitle } from "@/components/ui";
+import { payApi } from "@/lib/pagos/cliente";
+import { PLANS, TRIAL_DAYS, type PlanId } from "@/lib/planes";
+import { supabase } from "@/lib/store/supabase";
+
+export default function Premium() {
+  const { premium, subscription: s, email, reload } = useApp();
+  const { t, locale } = useI18n();
+  const [plan, setPlan] = useState<PlanId>("anual");
+  const [payer, setPayer] = useState(email ?? "");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const active = s?.status === "authorized";
+
+  const refresh = async () => {
+    await payApi("sincronizar").catch(() => {});
+    reload();
+  };
+  // Al volver de Mercado Pago se relee el estado sin esperar el aviso automático
+  useEffect(() => { if (supabase && s?.status === "pending") void refresh(); }, []);
+
+  const subscribe = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setMsg("");
+    const res = await payApi("crear", { plan, email: payer.trim() }).catch(() => null);
+    if (res?.data.url) { window.location.assign(res.data.url); return; }
+    setBusy(false);
+    setMsg(res?.status === 503 ? t.pay.unavailable : t.pay.error);
+  };
+  const cancel = async () => {
+    if (!confirm(t.pay.confirmCancel)) return;
+    setBusy(true); setMsg("");
+    const res = await payApi("cancelar").catch(() => null);
+    setBusy(false);
+    if (res?.status === 200) reload();
+    else setMsg(t.pay.error);
+  };
+  const price = (p: PlanId) => `S/ ${PLANS[p].amount.toFixed(2)}`;
+  const until = s?.paidUntil ? new Date(s.paidUntil).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) : "";
+
+  return (
+    <>
+      <PageTitle title={t.pay.title} />
+      <ul className="mb-3 space-y-1">
+        {t.pay.benefits.map((b) => <li key={b} className="flex items-center gap-2"><Check size={18} className="text-ink" aria-hidden />{b}</li>)}
+      </ul>
+      <p className="mb-4 text-sm text-muted">{t.pay.free}</p>
+      {!supabase ? <p>{t.pay.demo}</p> : active ? (
+        <div className="space-y-3">
+          <p role="status" className="rounded-2xl bg-sage/30 p-3 font-bold">{t.pay.active}</p>
+          <button type="button" disabled={busy} onClick={cancel} className="font-bold text-danger underline">{t.pay.cancel}</button>
+        </div>
+      ) : (
+        <form onSubmit={subscribe} className="space-y-3">
+          {premium && until && <p role="status" className="rounded-2xl bg-sage/30 p-3">{t.pay.until(until)}</p>}
+          {(["anual", "mensual"] as const).map((p) => (
+            <label key={p} className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 bg-white px-4 ${plan === p ? "border-sage" : "border-line"}`}>
+              <input type="radio" name="plan" checked={plan === p} onChange={() => setPlan(p)} className="accent-sage" />
+              <span className="flex-1 font-bold">{p === "anual" ? t.pay.yearly : t.pay.monthly}</span>
+              <span><strong>{price(p)}</strong> <span className="text-sm text-muted">{p === "anual" ? t.pay.perYear : t.pay.perMonth}</span></span>
+            </label>
+          ))}
+          {!s?.paidUntil && <p className="text-sm">{t.pay.trial(TRIAL_DAYS)}</p>}
+          <label className="block text-sm font-bold">{t.pay.email}
+            <input type="email" required value={payer} onChange={(e) => setPayer(e.target.value)} className="mt-1 block min-h-12 w-full rounded-2xl border border-line bg-white px-4 font-normal" />
+          </label>
+          <button disabled={busy} className="min-h-12 w-full rounded-full bg-peach font-extrabold disabled:opacity-50">{busy ? t.pay.redirecting : t.pay.subscribe}</button>
+          {s?.status === "pending" && <p className="text-center text-sm">{t.pay.pending} <button type="button" className="font-bold underline" onClick={refresh}>{t.pay.refresh}</button></p>}
+        </form>
+      )}
+      {msg && <p role="alert" className="mt-3 text-sm text-danger">{msg}</p>}
+      <p className="mt-6 flex gap-4 text-xs text-muted"><Link className="underline" href="/terminos">{t.terms}</Link><Link className="underline" href="/privacidad">{t.privacy}</Link></p>
+    </>
+  );
+}

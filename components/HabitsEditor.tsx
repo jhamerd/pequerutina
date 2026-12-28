@@ -6,9 +6,10 @@ import { newId } from "@/lib/id";
 import type { Slot } from "@/lib/types";
 import { useApp } from "./AppProvider";
 import { Chip } from "./ui";
+import { Upsell } from "./Upsell";
 
 export function HabitsEditor() {
-  const { child, months, saveChild } = useApp();
+  const { child, months, saveChild, premium } = useApp();
   const { t, lang } = useI18n();
   const [title, setTitle] = useState("");
   const [slot, setSlot] = useState<Slot>("manana");
@@ -52,14 +53,14 @@ export function HabitsEditor() {
           </ul>
         </div>
       ))}
-      <form onSubmit={add} className="space-y-2 rounded-3xl border border-line bg-white p-3">
+      {!premium ? <Upsell /> : <form onSubmit={add} className="space-y-2 rounded-3xl border border-line bg-white p-3">
         <label className="block font-bold" htmlFor="habito">{t.addFamilyHabit}</label>
         <input id="habito" maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t.habitExample} className="min-h-11 w-full rounded-2xl border border-line bg-cream px-3" />
         <div className="flex gap-2">
           {(Object.keys(t.slots) as Slot[]).map((s) => <Chip key={s} active={slot === s} onClick={() => setSlot(s)}>{t.slots[s]}</Chip>)}
         </div>
         <button disabled={!title.trim()} className="min-h-11 w-full rounded-full bg-sky font-bold disabled:opacity-50">{t.addHabit}</button>
-      </form>
+      </form>}
     </section>
   );
 }

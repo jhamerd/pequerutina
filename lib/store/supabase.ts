@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { fetchAll } from "./fetch-all";
+import type { PlanId } from "../planes";
 import type { Repo } from "./repo";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -16,13 +17,16 @@ export function supabaseRepo(db: SupabaseClient, userId: string): Repo {
   return {
     async load() {
       // Orden total (con desempate) para que las páginas no se salten ni repitan filas
-      const [children, activities, routines, logs] = await Promise.all([
+      const [children, activities, routines, logs, sub] = await Promise.all([
         fetchAll((from, to) => db.from("children").select("*").order("created_at").order("id").range(from, to)),
         fetchAll((from, to) => db.from("activities").select("*").order("id").range(from, to)),
         fetchAll((from, to) => db.from("daily_routines").select("*").order("routine_date", { ascending: false }).order("id").range(from, to)),
         fetchAll((from, to) => db.from("activity_logs").select("*").order("created_at", { ascending: false }).order("id").range(from, to)),
+        db.from("subscriptions").select("plan,status,paid_until").maybeSingle(),
       ]);
+      const s = check(sub) as { plan: PlanId; status: string; paid_until: string | null } | null;
       return {
+        subscription: s && { plan: s.plan, status: s.status, paidUntil: s.paid_until },
         children: (children as any[]).map((c) => ({ id: c.id, name: c.name, birthDate: c.birth_date, gender: c.gender, interests: c.interests, hiddenHabits: c.hidden_habits, customHabits: c.custom_habits })),
         activities: (activities as any[]).map((a) => ({
           id: a.id, title: a.title, skill: a.skill, goal: a.goal, interests: a.interests, minMonths: a.min_months,

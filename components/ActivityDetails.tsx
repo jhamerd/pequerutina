@@ -2,15 +2,21 @@
 import { useI18n } from "./LangProvider";
 import { materialLabel } from "@/lib/i18n";
 import { Heart, Meh, RotateCcw, ShieldAlert } from "lucide-react";
+import { FREE_IDS } from "@/lib/planes";
 import type { Activity, Rating } from "@/lib/types";
 import { useApp } from "./AppProvider";
 
+const PHOTOS = (process.env.GUIDE_PHOTOS ?? "").split(",");
 const ICONS = { encanto: Heart, normal: Meh, repetir: RotateCcw } as const;
 
 export function ActivityDetails({ activity: a }: { activity: Activity }) {
   const { t, lang } = useI18n();
   return (
     <>
+      {(FREE_IDS.includes(a.id) || PHOTOS.includes(a.id)) && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/guias/${a.id}.${PHOTOS.includes(a.id) ? "jpg" : "svg"}`} alt={a.title} width={400} height={290} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+      )}
       <div>
         <h3 className="mb-1 font-extrabold">{t.materialsTitle}</h3>
         <ul className="flex flex-wrap gap-2">

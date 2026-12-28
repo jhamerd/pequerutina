@@ -77,6 +77,7 @@ export function AuthForm() {
         </svg>
         <span>{t.continueWithGoogle}</span>
       </button>
+      {!signUp && <p className="text-center text-xs text-muted">{t.googleConsent}</p>}
       {msg && <p role="alert" className="text-sm">{msg}</p>}
       {!signUp && <button type="button" className="block text-sm underline" onClick={reset}>{t.forgot}</button>}
       <button type="button" className="font-bold underline" onClick={() => { setProblem(null); setSignUp(!signUp); }}>{signUp ? t.haveAccount : t.wantAccount}</button>

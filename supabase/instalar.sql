@@ -183,4 +183,126 @@ on conflict (id) do update set title=excluded.title, skill=excluded.skill, goal=
   min_months=excluded.min_months, max_months=excluded.max_months, duration=excluded.duration, energy=excluded.energy,
   materials=excluded.materials, steps=excluded.steps, safety=excluded.safety;
 
+-- Etapa 11: planes gratis y Premium. Se puede ejecutar más de una vez.
+
+create table if not exists public.subscriptions (
+  user_id            uuid primary key references public.users(id) on delete cascade,
+  mp_preapproval_id  text not null unique,
+  plan               text not null check (plan in ('mensual','anual')),
+  status             text not null check (status in ('pending','authorized','paused','cancelled')),
+  paid_until         timestamptz,
+  updated_at         timestamptz not null default now()
+);
+alter table public.subscriptions enable row level security;
+-- La familia solo puede LEER su suscripción; la escribe el servidor cuando Mercado Pago confirma.
+drop policy if exists "ver mi suscripcion" on public.subscriptions;
+create policy "ver mi suscripcion" on public.subscriptions for select to authenticated using (user_id = (select auth.uid()));
+revoke all on public.subscriptions from anon, authenticated;
+grant select on public.subscriptions to authenticated;
+grant select, insert, update, delete on public.subscriptions to service_role;
+
+create or replace function public.is_premium() returns boolean
+language sql stable security invoker set search_path = '' as $$
+  select exists (select 1 from public.subscriptions s
+    where s.user_id = auth.uid() and (s.status = 'authorized' or s.paid_until > now()));
+$$;
+
+alter table public.activities add column if not exists premium boolean not null default false;
+update public.activities set premium = id not in ('animales-sonidos','baile-pausa','camino-cinta','cancion-nueva','cuento-senala','instrumentos-cocina','manitos','meter-sacar','mural','pelota-medias','titeres-media','torre-vasos') where owner_id is null;
+drop policy if exists "ver catalogo y propias" on public.activities;
+create policy "ver catalogo y propias" on public.activities for select to authenticated
+  using (owner_id = (select auth.uid()) or (owner_id is null and (not premium or (select public.is_premium()))));
+
+-- Plan gratis: un perfil. Editar los que ya existen siempre se permite.
+create or replace function public.limit_free_children() returns trigger
+language plpgsql security invoker set search_path = '' as $$
+begin
+  if not public.is_premium()
+     and not exists (select 1 from public.children where id = new.id)
+     and exists (select 1 from public.children where user_id = new.user_id) then
+    raise exception 'free_plan_limit';
+  end if;
+  return new;
+end $$;
+drop trigger if exists limit_free_children on public.children;
+create trigger limit_free_children before insert on public.children for each row execute function public.limit_free_children();
+
+-- No se puede borrar la cuenta con un cobro activo: seguiría cobrando.
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if exists (select 1 from public.subscriptions where user_id = auth.uid() and status = 'authorized') then
+    raise exception 'active_subscription';
+  end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
+
+-- Etapa 12: Libro de Reclamaciones. Se puede ejecutar más de una vez.
+
+-- Sin relación con users: las hojas se conservan aunque se elimine la cuenta.
+create table if not exists public.complaints (
+  id                bigint generated always as identity primary key,
+  code              text not null unique,
+  created_at        timestamptz not null default now(),
+  due_date          date not null,
+  name              text not null check (length(name) between 1 and 120),
+  doc_type          text not null check (doc_type in ('DNI','CE','OTRO')),
+  doc_number        text not null check (length(doc_number) between 1 and 20),
+  address           text not null check (length(address) between 1 and 200),
+  phone             text not null check (length(phone) between 1 and 30),
+  email             text not null check (length(email) between 3 and 200),
+  guardian          text not null default '' check (length(guardian) <= 120),
+  good_type         text not null check (good_type in ('producto','servicio')),
+  amount            numeric(10,2) check (amount >= 0),
+  description       text not null check (length(description) between 1 and 500),
+  kind              text not null check (kind in ('reclamo','queja')),
+  detail            text not null check (length(detail) between 1 and 3000),
+  request           text not null check (length(request) between 1 and 1000),
+  lang              text not null default 'es',
+  -- La empresa completa estos dos al responder (Table Editor de Supabase)
+  provider_response text,
+  responded_at      timestamptz
+);
+create table if not exists public.complaint_counter (year int primary key, last int not null);
+
+-- Nadie lee ni escribe las tablas desde la app: solo el panel de Supabase.
+alter table public.complaints enable row level security;
+alter table public.complaint_counter enable row level security;
+revoke all on public.complaints, public.complaint_counter from anon, authenticated;
+grant select, update on public.complaints to service_role;
+
+create or replace function public.register_complaint(d jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  today date := (now() at time zone 'America/Lima')::date;
+  y int := extract(year from today);
+  n int;
+  due date := today;
+  business int := 0;
+  new_code text;
+begin
+  -- Freno contra envíos masivos
+  if (select count(*) from public.complaints where lower(email) = lower(d->>'email') and created_at > now() - interval '1 day') >= 3
+     or (select count(*) from public.complaints where created_at > now() - interval '1 day') >= 100 then
+    raise exception 'too_many';
+  end if;
+  -- 15 días hábiles (sin descontar feriados: así la fecha límite nunca queda más tarde de lo legal)
+  while business < 15 loop
+    due := due + 1;
+    if extract(isodow from due) < 6 then business := business + 1; end if;
+  end loop;
+  -- Numeración correlativa: si la hoja falla, el número no se consume
+  insert into public.complaint_counter as c (year, last) values (y, 1)
+    on conflict (year) do update set last = c.last + 1 returning last into n;
+  new_code := y || '-' || lpad(n::text, 6, '0');
+  insert into public.complaints (code, due_date, name, doc_type, doc_number, address, phone, email, guardian, good_type, amount, description, kind, detail, request, lang)
+  values (new_code, due, d->>'name', d->>'docType', d->>'docNumber', d->>'address', d->>'phone', d->>'email', coalesce(d->>'guardian',''),
+    d->>'goodType', nullif(d->>'amount','')::numeric, d->>'description', d->>'kind', d->>'detail', d->>'request', coalesce(d->>'lang','es'));
+  return jsonb_build_object('code', new_code, 'date', today, 'dueDate', due);
+end $$;
+revoke execute on function public.register_complaint(jsonb) from public;
+grant execute on function public.register_complaint(jsonb) to anon, authenticated;
+
 commit;

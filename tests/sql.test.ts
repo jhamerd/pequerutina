@@ -10,7 +10,7 @@ const A = "00000000-0000-0000-0000-00000000000a", B = "00000000-0000-0000-0000-0
 const as = async (uid: string) => db.exec(`reset role; set request.uid = '${uid}'; set role authenticated;`);
 
 beforeAll(async () => {
-  await db.exec(`create role authenticated; create role anon; create schema auth;
+  await db.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql as $$ select current_setting('request.uid')::uuid $$;
     grant usage on schema auth, public to authenticated;`);
@@ -73,9 +73,52 @@ it("eliminar la cuenta borra solo la propia, con todos sus datos", async () => {
 
 it("instalar.sql deja un proyecto nuevo completo", async () => {
   const fresh = new PGlite();
-  await fresh.exec(`create role authenticated; create role anon; create schema auth;
+  await fresh.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql as $$ select null::uuid $$;`);
   await fresh.exec(sql("instalar.sql"));
   expect((await fresh.query("select id from public.activities")).rows).toHaveLength(ACTIVITIES.length);
 }, 30_000);
+
+it("planes: gratis ve parte del catálogo y un perfil; Premium, todo", async () => {
+  const d = new PGlite();
+  const C = "00000000-0000-0000-0000-00000000000c";
+  await d.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create function auth.uid() returns uuid language sql as $$ select current_setting('request.uid')::uuid $$;
+    grant usage on schema auth, public to authenticated;`);
+  await d.exec(sql("instalar.sql"));
+  await d.exec(sql("migracion-etapa11.sql")); // se puede repetir
+  await d.exec(`insert into auth.users values ('${C}','{}'); set request.uid = '${C}'; set role authenticated;`);
+  const count = async () => (await d.query("select id from activities")).rows.length;
+  const add = (name: string) => d.exec(`insert into children (user_id,name,birth_date,gender) values ('${C}','${name}','2023-01-01','nino')`);
+  expect(await count()).toBe(12);
+  await add("uno");
+  await expect(add("dos")).rejects.toThrow(/free_plan_limit/);
+  await d.exec("insert into children select id, user_id, 'editado', birth_date, gender, interests, hidden_habits, custom_habits, created_at from children on conflict (id) do update set name = excluded.name");
+  await expect(d.exec(`insert into subscriptions values ('${C}','x','anual','authorized')`)).rejects.toThrow(/permission denied/);
+  await d.exec(`reset role; insert into subscriptions values ('${C}','x','anual','authorized'); set role authenticated;`);
+  expect(await count()).toBe(ACTIVITIES.length);
+  await add("dos");
+  await expect(d.exec("select delete_my_account()")).rejects.toThrow(/active_subscription/);
+  await d.exec("reset role; update subscriptions set status='cancelled', paid_until=now() - interval '1 day'; set role authenticated;");
+  expect(await count()).toBe(12);
+}, 30_000);
+
+it("libro de reclamaciones: numeración correlativa, plazo, sin lectura pública y con freno", async () => {
+  await db.exec("reset role;");
+  await db.exec(sql("migracion-etapa12.sql"));
+  await db.exec(sql("migracion-etapa12.sql"));
+  const hoja = (email: string) => JSON.stringify({ name: "Ana", docType: "DNI", docNumber: "1", address: "a", phone: "9", email, goodType: "servicio", amount: "", description: "d", kind: "reclamo", detail: "d", request: "r" });
+  await db.exec("set role anon;");
+  const send = async (email: string) => (await db.query<{ r: { code: string; date: string; dueDate: string } }>("select public.register_complaint($1::jsonb) r", [hoja(email)])).rows[0].r;
+  const first = await send("a@x.pe"), second = await send("a@x.pe");
+  expect(first.code).toMatch(/^\d{4}-000001$/);
+  expect(second.code.endsWith("000002")).toBe(true);
+  expect(Date.parse(first.dueDate) - Date.parse(first.date)).toBeGreaterThanOrEqual(19 * 86400000);
+  await send("a@x.pe");
+  await expect(send("A@x.pe")).rejects.toThrow(/too_many/);
+  await expect(db.query("select * from public.complaints")).rejects.toThrow(/permission denied/);
+  expect((await send("b@x.pe")).code.endsWith("000004")).toBe(true);
+  await db.exec("reset role;");
+});

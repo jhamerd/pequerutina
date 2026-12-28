@@ -15,5 +15,5 @@ console.log(`${ACTIVITIES.length} dinámicas → supabase/seed.sql`);
 // Un solo archivo para un proyecto nuevo: se pega entero en el SQL Editor.
 const sql = (f: string) => readFileSync(new URL(`../supabase/${f}`, import.meta.url), "utf8");
 writeFileSync(new URL("../supabase/instalar.sql", import.meta.url),
-  `-- Generado con: npm run seed · Para un proyecto NUEVO: pegar todo y ejecutar una sola vez.\nbegin;\n\n${sql("schema.sql")}\n${sql("seed.sql")}\ncommit;\n`);
+  `-- Generado con: npm run seed · Para un proyecto NUEVO: pegar todo y ejecutar una sola vez.\nbegin;\n\n${sql("schema.sql")}\n${sql("seed.sql")}\n${sql("migracion-etapa11.sql")}\n${sql("migracion-etapa12.sql")}\ncommit;\n`);
 console.log("instalación completa → supabase/instalar.sql");

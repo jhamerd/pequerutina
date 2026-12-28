@@ -8,6 +8,7 @@ import { withoutChild } from "@/lib/data";
 import { ageInMonths, today } from "@/lib/dates";
 import { newDayFilters, NO_FILTERS } from "@/lib/filters";
 import { newId } from "@/lib/id";
+import { isPremium, type Subscription } from "@/lib/planes";
 import { eligible, recommend } from "@/lib/recommend";
 import { dayPlan } from "@/lib/routine";
 import { localRepo } from "@/lib/store/local";
@@ -18,11 +19,13 @@ import { AccountSection } from "./AccountSection";
 import { RestoreButton } from "./Backup";
 import { ChildForm } from "./ChildForm";
 import { BottomNav } from "./BottomNav";
+import { LegalLinks } from "./LegalLinks";
 import { Chip } from "./ui";
 
-type State = Data & { activities: Activity[] };
+type State = Data & { activities: Activity[]; subscription?: Subscription | null };
 
 interface App {
+  premium: boolean; subscription: Subscription | null; reload: () => void;
   date: string; child: Child; months: number; children: Child[]; activities: Activity[];
   data: State; filters: Filters; setFilters: (f: Filters) => void; picks: Activity[];
   selectChild: (id: string) => void; saveChild: (c: Child) => void; deleteChild: (id: string) => void;
@@ -158,7 +161,11 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
   const skippedIds = skippedKey.split(",").filter(Boolean);
   const canSwap = eligible(activities, months, filters).some((a) => !skippedIds.includes(a.id) && !picks.some((p) => p.id === a.id));
 
+  // Sin cuentas (modo demo) no hay planes: todo está disponible
+  const premium = !supabase || isPremium(data.subscription);
+
   const value: App = {
+    premium, subscription: data.subscription ?? null, reload,
     restore,
     date, child, months, data: { ...data, activities }, filters, picks, selectChild, saveChild,
     children: data.children, activities,
@@ -214,7 +221,7 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
     <Ctx.Provider value={value}>
       <main className="mx-auto max-w-md px-4 pt-5 pb-28">
         {error && <p role="alert" className="mb-3 rounded-2xl bg-white p-3 text-sm text-danger">{error}</p>}
-        {path === "/perfil" ? page : (
+        {path === "/perfil" || path === "/premium" ? page : (
           <>
             {data.children.length > 1 && (
               <nav aria-label={t.chooseChild} className="mb-3 flex gap-2 overflow-x-auto pb-1">
@@ -225,6 +232,7 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
             <div key={child.id}>{page}</div>
           </>
         )}
+        {path === "/hoy" && <div className="mt-8"><LegalLinks /></div>}
       </main>
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 flex justify-center">
         {toast && <span className="pop rounded-full bg-ink px-4 py-2 text-sm font-bold text-white shadow-lg">{toast}</span>}
