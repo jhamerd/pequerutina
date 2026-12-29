@@ -1,4 +1,5 @@
 "use client";
+import * as avisos from "@/lib/avisos/cliente";
 import { LangSelect, useI18n } from "./LangProvider";
 import { localize } from "@/lib/i18n";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -108,6 +109,10 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
   }
 
   useEffect(() => {
+    if (userId && supabase && navigator.serviceWorker) avisos.touch().catch(() => {});
+  }, [userId]);
+
+  useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(""), 1800);
     return () => clearTimeout(t);
@@ -131,7 +136,8 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
   };
 
   if (supabase && session === null) return <AuthForm />;
-  const signOut = supabase ? () => void supabase!.auth.signOut() : undefined;
+  // Al salir, este dispositivo deja de recibir los avisos de la cuenta
+  const signOut = supabase ? () => void avisos.disable().catch(() => {}).finally(() => supabase!.auth.signOut()) : undefined;
   if (!data || !repo) {
     if (!loadError) return <p className="p-10 text-center text-muted">{t.loading}</p>;
     return (

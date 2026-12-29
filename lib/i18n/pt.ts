@@ -220,6 +220,23 @@ export const pt: Dict = {
 
   playToday: "Vamos brincar hoje?",
   worldOf: (name: string) => `O mundo de ${name}`,
+  avisos: {
+    title: "Lembretes", intro: "Avisamos na hora da rotina e na hora de brincar. No máximo 2 avisos por dia.",
+    enable: "Ativar lembretes", disable: "Desativar neste celular", invite: "Ative os lembretes",
+    routine: "Rotina", game: "Brincadeira do dia", none: "Sem aviso", saved: "Salvo.",
+    rules: "No máximo 2 por dia, nunca à noite. No domingo chega o resumo da semana. Se não abrir o app por 7 dias, só chega esse resumo.",
+    test: "Enviar um aviso de teste", tested: "Enviado. Deve chegar em alguns segundos.",
+    denied: "Os avisos estão bloqueados. Ative nos ajustes do navegador ou do celular.",
+    install: "No iPhone, primeiro adicione o app: botão Compartilhar → “Adicionar à Tela de Início”. Depois abra por esse ícone.",
+    unsupported: "Este navegador não recebe avisos. Tente o Chrome.",
+    error: "Não foi possível. Tente de novo em instantes.",
+    push: {
+      routine: (name: string) => `Hora da rotina de ${name} ⏰`,
+      game: (name: string) => `10 minutos com ${name}: a brincadeira de hoje espera vocês 🎈`,
+      test: (name: string) => (name ? `Pronto! É assim que avisaremos sobre ${name} 🎉` : "Pronto! É assim que avisaremos 🎉"),
+      summary: (name: string, games: number) => (games ? `Brincadeiras com ${name} nesta semana: ${games}. Veja o progresso ⭐` : `Semana nova para brincar com ${name}. Comecem com 10 minutos ⭐`),
+    },
+  },
   logros: {
     title: "Conquistas", celebrate: (name: string) => `Nova conquista de ${name}! 🎉`,
     atAge: (age: string) => `O que a maioria das crianças faz aos ${age}. Marque o que já faz.`,

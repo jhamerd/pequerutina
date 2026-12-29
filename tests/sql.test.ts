@@ -70,6 +70,18 @@ it("los logros son privados de cada familia y la migración se puede repetir", a
   await expect(db.exec(`insert into child_milestones values ('${kid}','36-lenguaje-1','2026-12-29')`)).rejects.toThrow(/row-level/);
 });
 
+it("cada familia ve solo sus avisos y nadie lee las claves", async () => {
+  await db.exec("reset role");
+  await db.exec(sql("migracion-etapa15.sql"));
+  await db.exec(sql("migracion-etapa15.sql"));
+  await as(A);
+  await db.exec(`insert into push_subscriptions (endpoint,user_id,p256dh,auth,routine_hour) values ('https://fcm.googleapis.com/a','${A}','p','a',8)`);
+  await expect(db.query("select * from push_config")).rejects.toThrow(/permission/);
+  await expect(db.exec(`update push_subscriptions set game_hour = 23`)).rejects.toThrow(/check/);
+  await as(B);
+  expect((await db.query("select * from push_subscriptions")).rows).toHaveLength(0);
+});
+
 it("eliminar la cuenta borra solo la propia, con todos sus datos", async () => {
   await db.exec("reset role");
   await db.exec(`insert into children (user_id,name,birth_date,gender) values ('${B}','Teo','2023-01-01','nino')`);

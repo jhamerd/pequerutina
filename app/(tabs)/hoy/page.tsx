@@ -1,4 +1,5 @@
 "use client";
+import { RemindersInvite } from "@/components/Reminders";
 import { useI18n } from "@/components/LangProvider";
 import { useState } from "react";
 import { RefreshCw, SlidersHorizontal } from "lucide-react";
@@ -54,6 +55,7 @@ export default function Hoy() {
           <button type="button" className="mt-1 font-bold underline" onClick={() => setFilters({ time: null, energy: null, materials: null })}>{t.clearFilters}</button>
         </div>
       )}
+      <RemindersInvite />
       {/* Los filtros quedan a un toque: primero se ve el plan */}
       <button type="button" aria-expanded={adjust || filtering} onClick={() => setAdjust(!adjust)} className="my-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-card font-bold">
         <SlidersHorizontal size={18} aria-hidden />{t.home.adjust}

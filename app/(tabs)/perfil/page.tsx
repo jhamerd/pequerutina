@@ -12,6 +12,7 @@ import { BackupSection } from "@/components/Backup";
 import { ChildForm } from "@/components/ChildForm";
 import { HabitsEditor } from "@/components/HabitsEditor";
 import { NoteItem } from "@/components/NoteItem";
+import { Reminders } from "@/components/Reminders";
 import { Chip, PageTitle } from "@/components/ui";
 
 export default function Perfil() {
@@ -45,6 +46,7 @@ export default function Perfil() {
         </section>
       )}
       {!adding && !premium && <Upsell />}
+      {!adding && <Reminders />}
       {signOut && <Link href="/premium" className="mb-4 block font-bold underline">{t.pay.myPlan}</Link>}
       <ChildForm key={adding ? "new" : child.id} initial={adding ? undefined : child} onSave={(c) => { saveChild(c); setAdding(false); }} />
       {!adding && <HabitsEditor key={`habitos-${child.id}`} />}

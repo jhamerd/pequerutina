@@ -200,6 +200,23 @@ export const es = {
 
   playToday: "¿Jugamos hoy?",
   worldOf: (name: string) => `El mundo de ${name}`,
+  avisos: {
+    title: "Recordatorios", intro: "Te avisamos a la hora de la rutina y cuando toque jugar. Máximo 2 avisos al día.",
+    enable: "Activar recordatorios", disable: "Desactivar en este celular", invite: "Activa los recordatorios",
+    routine: "Rutina", game: "Juego del día", none: "Sin aviso", saved: "Guardado.",
+    rules: "Máximo 2 al día, nunca de noche. El domingo llega el resumen de la semana. Si no abres la app en 7 días, solo llega ese resumen.",
+    test: "Enviar un aviso de prueba", tested: "Enviado. Debe llegar en unos segundos.",
+    denied: "Los avisos están bloqueados. Actívalos en los ajustes del navegador o del celular.",
+    install: "En iPhone, primero agrega la app: botón Compartir → «Agregar a pantalla de inicio». Luego ábrela desde ese ícono.",
+    unsupported: "Este navegador no permite recibir avisos. Prueba con Chrome.",
+    error: "No se pudo completar. Inténtalo de nuevo en un momento.",
+    push: {
+      routine: (name: string) => `Es hora de la rutina de ${name} ⏰`,
+      game: (name: string) => `10 minutos con ${name}: el juego de hoy les espera 🎈`,
+      test: (name: string) => (name ? `¡Listo! Así te avisaremos de ${name} 🎉` : "¡Listo! Así te avisaremos 🎉"),
+      summary: (name: string, games: number) => (games ? `Esta semana jugaron ${n(games, "vez", "veces")} con ${name}. Mira su avance ⭐` : `Nueva semana para jugar con ${name}. Empiecen con 10 minutos ⭐`),
+    },
+  },
   logros: {
     title: "Logros", celebrate: (name: string) => `¡Nuevo logro de ${name}! 🎉`,
     atAge: (age: string) => `Lo que la mayoría de niños hace a los ${age}. Marca lo que ya hace.`,

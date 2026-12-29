@@ -220,6 +220,23 @@ export const en: Dict = {
 
   playToday: "Shall we play today?",
   worldOf: (name: string) => `${name}'s world`,
+  avisos: {
+    title: "Reminders", intro: "We remind you at routine time and play time. Two alerts a day at most.",
+    enable: "Turn on reminders", disable: "Turn off on this phone", invite: "Turn on reminders",
+    routine: "Routine", game: "Today's game", none: "No alert", saved: "Saved.",
+    rules: "Two a day at most, never at night. A weekly summary arrives on Sunday. After 7 days without opening the app, only that summary is sent.",
+    test: "Send a test alert", tested: "Sent. It should arrive in a few seconds.",
+    denied: "Alerts are blocked. Allow them in your browser or phone settings.",
+    install: "On iPhone, add the app first: Share button → “Add to Home Screen”. Then open it from that icon.",
+    unsupported: "This browser cannot receive alerts. Try Chrome.",
+    error: "That did not work. Please try again in a moment.",
+    push: {
+      routine: (name: string) => `Time for ${name}'s routine ⏰`,
+      game: (name: string) => `10 minutes with ${name}: today's game is waiting 🎈`,
+      test: (name: string) => (name ? `Done! This is how we will remind you about ${name} 🎉` : "Done! This is how we will remind you 🎉"),
+      summary: (name: string, games: number) => (games ? `Games with ${name} this week: ${games}. See the progress ⭐` : `A new week to play with ${name}. Start with 10 minutes ⭐`),
+    },
+  },
   logros: {
     title: "Milestones", celebrate: (name: string) => `A new milestone for ${name}! 🎉`,
     atAge: (age: string) => `What most children do by ${age}. Check what yours already does.`,
