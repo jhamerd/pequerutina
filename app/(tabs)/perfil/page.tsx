@@ -12,6 +12,7 @@ import { BackupSection } from "@/components/Backup";
 import { ChildForm } from "@/components/ChildForm";
 import { HabitsEditor } from "@/components/HabitsEditor";
 import { NoteItem } from "@/components/NoteItem";
+import { InviteFamily } from "@/components/Referral";
 import { Reminders } from "@/components/Reminders";
 import { Chip, PageTitle } from "@/components/ui";
 
@@ -48,6 +49,7 @@ export default function Perfil() {
       {isAdmin && <Link href="/admin" className="mb-4 flex min-h-12 items-center justify-center rounded-full bg-night font-extrabold text-white">Panel de administrador</Link>}
       {!adding && !premium && <Upsell />}
       {!adding && <Reminders />}
+      {!adding && <InviteFamily />}
       {signOut && <Link href="/premium" className="mb-4 block font-bold underline">{t.pay.myPlan}</Link>}
       <ChildForm key={adding ? "new" : child.id} initial={adding ? undefined : child} onSave={(c) => { saveChild(c); setAdding(false); }} />
       {!adding && <HabitsEditor key={`habitos-${child.id}`} />}

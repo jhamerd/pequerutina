@@ -221,6 +221,23 @@ export const es = {
     pending: "Te invitaron: crea tu cuenta y tendrás Premium de regalo.", ok: "🎁 ¡Listo! Ya tienes Premium de regalo.", full: "Esta invitación ya no tiene cupos.", closed: "Esta invitación ya no está disponible.",
     until: (d: string) => `Tienes Premium de regalo hasta el ${d}.`,
   },
+  album: {
+    title: (n: string) => `Álbum de ${n}`, count: (a: number, b: number) => `${a} de ${b} amiguitos. Cada juego trae uno nuevo.`, full: "¡Álbum completo! 🎉",
+    item: (n: number, got: boolean) => (got ? `Sticker ${n}, ganado` : `Sticker ${n}, por ganar`), won: "¡Nuevo amiguito en el álbum! 🌟",
+  },
+  share: {
+    title: "Comparte su semana", button: "Compartir", copied: "Mensaje copiado. Pégalo en WhatsApp.",
+    label: (n: number): string => (n === 1 ? "juego en familia esta semana" : "juegos en familia esta semana"),
+    streak: (n: number) => `🔥 ${n} días seguidos`, days: (n: number) => (n === 1 ? "en 1 día" : `en ${n} días`),
+    message: (n: number, link: string) => `Esta semana jugamos en familia sin pantallas (${n === 1 ? "1 juego" : `${n} juegos`}) con PequeRutina 🎈 ${link}`,
+  },
+  referral: {
+    title: "Invita a otra familia", button: "Enviar mi invitación", pending: "Una familia te invitó: crea tu cuenta, juega una vez y ambas ganan Premium.",
+    intro: (d: number) => `Cuando juegue por primera vez, ambas familias ganan ${d} días de Premium.`,
+    status: (j: number, r: number) => `Familias que entraron: ${j} · ya jugaron: ${r}`,
+    message: (link: string) => `Te invito a PequeRutina: juegos sin pantallas para hacer con tu peque. Entra con mi enlace y ambas ganamos Premium: ${link}`,
+    won: (d: number) => `🎁 ¡Ganaste ${d} días de Premium por la invitación!`,
+  },
   logros: {
     title: "Logros", celebrate: (name: string) => `¡Nuevo logro de ${name}! 🎉`,
     atAge: (age: string) => `Lo que la mayoría de niños hace a los ${age}. Marca lo que ya hace.`,

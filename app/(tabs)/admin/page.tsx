@@ -50,12 +50,18 @@ export default function Admin() {
   const [max, setMax] = useState(1);
   const [offer, setOffer] = useState<Duration>({ days: 30, until: "" });
   const [search, setSearch] = useState("");
+  const [referral, setReferral] = useState<{ days: number; joined: number; rewarded: number } | null>(null);
+  const [days, setDays] = useState(30);
 
   const load = useCallback(async () => {
     if (!supabase) return setMsg("El panel necesita la app conectada a Supabase.");
     const { data, error } = await supabase.rpc("admin_overview");
     if (error) setMsg(error.message.includes("not_admin") ? "Tu cuenta no es administradora." : `No se pudo cargar: ${error.message}`);
-    else setInfo(data);
+    else {
+      setInfo(data);
+      const r = await supabase.rpc("admin_referrals");
+      if (r.data) { setReferral(r.data); setDays(r.data.days); }
+    }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -130,6 +136,17 @@ export default function Admin() {
             <DurationField value={gift} onChange={setGift} />
             <button disabled={busy} className={primary}>Dar Premium</button>
           </form>
+
+          {referral && (
+            <form onSubmit={(e) => { e.preventDefault(); void run("admin_set_referral", { p_days: days }, days ? `Ahora se regalan ${days} días por invitación.` : "Invitaciones entre familias apagadas."); }} className={card}>
+              <h2 className="text-lg font-extrabold">Invitaciones entre familias</h2>
+              <p className="text-sm text-muted">{referral.joined} familias llegaron invitadas · {referral.rewarded} ya jugaron y recibieron su premio. Cada familia puede ganar hasta 6 premios.</p>
+              <label className="block text-sm font-bold">Días de Premium para cada una (0 = apagado)
+                <input type="number" required min={0} max={365} className={input} value={days} onChange={(e) => setDays(Number(e.target.value))} />
+              </label>
+              <button disabled={busy} className={primary}>Guardar</button>
+            </form>
+          )}
 
           <h2 className="mb-2 text-lg font-extrabold">Cuentas</h2>
           <input type="search" aria-label="Buscar correo" placeholder="Buscar correo" className={`${input} mb-2`} value={search} onChange={(e) => setSearch(e.target.value)} />

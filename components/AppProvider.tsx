@@ -10,7 +10,8 @@ import { ageInMonths, today } from "@/lib/dates";
 import { newDayFilters, NO_FILTERS } from "@/lib/filters";
 import { newId } from "@/lib/id";
 import { isGifted, isPremium, type Subscription } from "@/lib/planes";
-import { clearInvite, isInviteCode, pendingInvite } from "@/lib/invitacion";
+import { gamesDone, STICKERS } from "@/lib/stickers";
+import { clearInvite, clearReferral, isInviteCode, pendingInvite, pendingReferral } from "@/lib/invitacion";
 import { eligible, recommend } from "@/lib/recommend";
 import { dayPlan } from "@/lib/routine";
 import { localRepo } from "@/lib/store/local";
@@ -120,7 +121,7 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
   }, [userId]);
 
   // Enlace de invitación: se canjea cuando ya hay una cuenta
-  useEffect(() => { if (supabase) pendingInvite(); }, []);
+  useEffect(() => { if (supabase) { pendingInvite(); pendingReferral(); } }, []);
   const [inviteNotice, setInviteNotice] = useState("");
   const metaInvite: unknown = session?.user.user_metadata?.invite;
   useEffect(() => {
@@ -137,6 +138,28 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
       else if (fromLink && status !== "already") setInviteNotice(status === "full" ? t.invite.full : t.invite.closed);
     });
   }, [userId, repo, metaInvite, reload, t]);
+
+  // Invitación de otra familia: primero se anota; el premio llega al jugar por primera vez
+  const metaRef: unknown = session?.user.user_metadata?.ref;
+  const played = !!data?.routines.some((r) => r.completed && r.activityId);
+  useEffect(() => {
+    if (!userId || !supabase) return;
+    const db = supabase;
+    let alive = true;
+    // Se espera un momento para que el juego recién marcado ya esté guardado
+    const timer = setTimeout(async () => {
+      const code = pendingReferral() ?? (isInviteCode(metaRef) ? metaRef : null);
+      if (code) {
+        const { error } = await db.rpc("accept_referral", { p_code: code });
+        if (!error) clearReferral();
+      }
+      if (!played) return;
+      const { data } = await db.rpc("claim_referral");
+      const r = data as { status: string; days: number } | null;
+      if (alive && r?.status === "ok") { setInviteNotice(t.referral.won(r.days)); reload(); }
+    }, 2500);
+    return () => { alive = false; clearTimeout(timer); };
+  }, [userId, metaRef, played, reload, t]);
 
   useEffect(() => {
     if (!toast) return;
@@ -255,7 +278,7 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
       // Una dinámica que no era sugerencia se queda en la rutina aunque se desmarque
       const planned = !!prev?.planned || (!!activityId && !picks.some((p) => p.id === activityId));
       saveEntry({ childId: child.id, date, itemKey, slot, activityId, completed, planned, skipped: prev?.skipped });
-      if (completed) setToast(t.toast.done);
+      if (completed) setToast(activityId && gamesDone(data.routines, child.id) < STICKERS ? t.album.won : t.toast.done);
     },
     ratingOf: (id) => data.ratings.find((r) => r.childId === child.id && r.date === date && r.activityId === id)?.rating,
     rate: (activityId, rating) => {

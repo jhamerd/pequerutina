@@ -241,6 +241,23 @@ export const en: Dict = {
     pending: "You have an invitation: create your account to get free Premium.", ok: "🎁 Done! You now have free Premium.", full: "This invitation has no places left.", closed: "This invitation is no longer available.",
     until: (d: string) => `You have free Premium until ${d}.`,
   },
+  album: {
+    title: (n: string) => `${n}'s album`, count: (a: number, b: number) => `${a} of ${b} little friends. Each game brings a new one.`, full: "Album complete! 🎉",
+    item: (n: number, got: boolean) => (got ? `Sticker ${n}, earned` : `Sticker ${n}, not yet earned`), won: "A new friend in the album! 🌟",
+  },
+  share: {
+    title: "Share the week", button: "Share", copied: "Message copied. Paste it in WhatsApp.",
+    label: (n: number): string => (n === 1 ? "family game this week" : "family games this week"),
+    streak: (n: number) => `🔥 ${n} days in a row`, days: (n: number) => (n === 1 ? "on 1 day" : `on ${n} days`),
+    message: (n: number, link: string) => `Screen-free family play this week (${n === 1 ? "1 game" : `${n} games`}) with PequeRutina 🎈 ${link}`,
+  },
+  referral: {
+    title: "Invite another family", button: "Send my invitation", pending: "A family invited you: create your account, play once and you both get Premium.",
+    intro: (d: number) => `When they play for the first time, both families get ${d} days of Premium.`,
+    status: (j: number, r: number) => `Families who joined: ${j} · already played: ${r}`,
+    message: (link: string) => `Try PequeRutina: screen-free games to play with your child. Join with my link and we both get Premium: ${link}`,
+    won: (d: number) => `🎁 You got ${d} days of Premium from the invitation!`,
+  },
   logros: {
     title: "Milestones", celebrate: (name: string) => `A new milestone for ${name}! 🎉`,
     atAge: (age: string) => `What most children do by ${age}. Check what yours already does.`,

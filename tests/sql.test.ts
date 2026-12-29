@@ -120,6 +120,37 @@ it("solo el administrador da Premium y las invitaciones respetan sus cupos", asy
   expect(await one("select is_premium()")).toBe(false);
 });
 
+it("invitar a otra familia premia a ambas solo cuando la nueva juega", async () => {
+  const N = "00000000-0000-0000-0000-0000000000aa";
+  await db.exec("reset role");
+  await db.exec(sql("migracion-etapa17.sql"));
+  await db.exec(sql("migracion-etapa17.sql"));
+  await db.exec(`insert into auth.users (id, raw_user_meta_data, email) values ('${N}','{}','n@n.pe'); delete from premium_grants;`);
+  const one = async (q: string) => Object.values((await db.query<Record<string, unknown>>(q)).rows[0])[0];
+
+  await as(A);
+  const { code } = await one("select my_referral()") as { code: string };
+  expect(await one(`select accept_referral('${code}')`)).toBe("self");
+  await expect(db.query("select * from referrals")).rejects.toThrow(/permission/);
+  await expect(db.query("select admin_referrals()")).resolves.toBeTruthy();
+
+  await as(N);
+  await expect(db.query("select admin_set_referral(365)")).rejects.toThrow(/not_admin/);
+  expect(await one("select accept_referral('noexiste')")).toBe("invalid");
+  expect(await one(`select accept_referral('${code}')`)).toBe("ok");
+  expect(await one(`select accept_referral('${code}')`)).toBe("already");
+  expect(await one("select claim_referral()->>'status'")).toBe("waiting");
+  const kid = await one(`insert into children (user_id,name,birth_date,gender) values ('${N}','Nil','2023-01-01','nino') returning id`);
+  await db.exec(`insert into daily_routines (child_id,routine_date,item_key,slot,activity_id,completed) values ('${kid}',current_date,'act:torre-vasos','tarde','torre-vasos',true)`);
+  expect(await one("select claim_referral()->>'status'")).toBe("ok");
+  expect(await one("select claim_referral()->>'status'")).toBe("none");
+  expect(await one("select is_premium()")).toBe(true);
+
+  await db.exec("reset role");
+  expect(await one("select count(*)::int from premium_grants")).toBe(2);
+  await db.exec(`delete from auth.users where id = '${N}'; delete from premium_grants;`);
+});
+
 it("eliminar la cuenta borra solo la propia, con todos sus datos", async () => {
   await db.exec("reset role");
   await db.exec(`insert into children (user_id,name,birth_date,gender) values ('${B}','Teo','2023-01-01','nino')`);
