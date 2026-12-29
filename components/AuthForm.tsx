@@ -5,6 +5,7 @@ import { authError } from "@/lib/auth-errors";
 import { supabase } from "@/lib/store/supabase";
 import { LEGAL_VERSION } from "@/lib/i18n/legal";
 import { LegalLinks } from "./LegalLinks";
+import { Brand } from "./Logo";
 
 export function AuthForm() {
   const { t, lang } = useI18n();
@@ -45,7 +46,7 @@ export function AuthForm() {
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
-      <h1 className="text-3xl font-extrabold">PequeRutina</h1>
+      <h1><Brand className="text-3xl" logo="size-14" /></h1>
       <p className="text-muted">{t.tagline}</p>
       <form onSubmit={submit} className="space-y-3">
         <input className={input} type="email" required autoComplete="email" aria-label={t.email} placeholder={t.email} value={email} onChange={(e) => setEmail(e.target.value)} />

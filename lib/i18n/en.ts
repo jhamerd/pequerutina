@@ -220,6 +220,7 @@ export const en: Dict = {
 
   playToday: "Shall we play today?",
   worldOf: (name: string) => `${name}'s world`,
+  home: { headline: (min: number, name: string) => `${min} minutes ${name} will remember.`, allDone: "You played everything today!", start: "Start", now: "Now", later: (title: string) => `Next: ${title}`, plan: (age: string) => `Today's plan · ${age}`, adjust: "Adjust by time or materials", routineDone: "Today's routine is complete" },
   todayGames: (done: number, total: number) => `${done} of ${total} games today`,
   weekStars: "Your week in stars",
   freePlan: "Free",

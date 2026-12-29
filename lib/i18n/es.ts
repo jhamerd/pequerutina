@@ -200,6 +200,7 @@ export const es = {
 
   playToday: "¿Jugamos hoy?",
   worldOf: (name: string) => `El mundo de ${name}`,
+  home: { headline: (min: number, name: string) => `${min} minutos que ${name} va a recordar.`, allDone: "¡Hoy lo jugaron todo!", start: "Empezar", now: "Ahora", later: (title: string) => `Luego: ${title}`, plan: (age: string) => `Plan de hoy · ${age}`, adjust: "Ajustar por tiempo o materiales", routineDone: "Rutina de hoy completa" },
   todayGames: (done: number, total: number) => `${done} de ${total} juegos de hoy`,
   weekStars: "Tu semana en estrellas",
   freePlan: "Gratis",

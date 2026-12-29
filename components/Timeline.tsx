@@ -23,7 +23,7 @@ function Row({ item: i }: { item: Item }) {
   const check = () => toggle(i.key, i.slot, a?.id ?? null);
   const box = <span className={`grid size-7 shrink-0 place-items-center rounded-full border-2 border-sage ${on ? "pop bg-sage text-on-primary" : "bg-card"}`}>{on && <Check size={16} strokeWidth={3} aria-hidden />}</span>;
   const title = <span className={`block font-bold ${on ? "line-through opacity-60" : ""}`}>{i.title}</span>;
-  const frame = `rounded-2xl border transition ${on ? "border-sage bg-sage/20" : a ? "border-sky bg-sky/15" : "border-line bg-card"}`;
+  const frame = `rounded-2xl border transition ${on ? "border-mint bg-mint/25" : a ? "border-sky bg-sky/15" : "border-line bg-card"}`;
 
   if (!a) {
     return (

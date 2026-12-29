@@ -10,7 +10,7 @@ import { PlayMode } from "./PlayMode";
 import { Chip } from "./ui";
 
 const TINT: Record<Activity["skill"], string> = {
-  motricidad_fina: "bg-sun", motricidad_gruesa: "bg-coral", lenguaje: "bg-[#cdd9ff]", autonomia: "bg-[#ffe39a]", creatividad: "bg-mint",
+  motricidad_fina: "bg-sun", motricidad_gruesa: "bg-coral", lenguaje: "bg-lila", autonomia: "bg-sky", creatividad: "bg-mint",
 };
 export function ActivityCard({ activity: a }: { activity: Activity }) {
   const { isDone, toggle, picks, routine, plan, unplan } = useApp();

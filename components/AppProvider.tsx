@@ -86,14 +86,6 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
     return () => { alive = false; };
   }, [userId, childKeys]);
 
-  // Aspecto según el plan; la página de planes se muestra siempre con el estilo Premium
-  const dark = path === "/premium" || (!!data && (!supabase || isPremium(data.subscription)));
-  useEffect(() => {
-    document.body.dataset.plan = dark ? "premium" : "gratis";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#14123a" : "#fff8ee");
-    return () => { delete document.body.dataset.plan; };
-  }, [dark]);
-
   useEffect(() => {
     try {
       setChildId(localStorage.getItem("pequerutina:child") ?? "");
@@ -257,7 +249,7 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
         {error && <p role="alert" className="mb-3 rounded-2xl bg-card p-3 text-sm text-danger">{error}</p>}
         {path === "/perfil" || path === "/premium" ? page : (
           <>
-            {data.children.length > 1 && (
+            {data.children.length > 1 && path !== "/hoy" && (
               <nav aria-label={t.chooseChild} className="mb-3 flex gap-2 overflow-x-auto pb-1">
                 {data.children.map((c) => <Chip key={c.id} active={c.id === child.id} onClick={() => selectChild(c.id)}>{c.name}</Chip>)}
               </nav>

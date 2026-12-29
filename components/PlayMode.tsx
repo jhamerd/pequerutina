@@ -19,7 +19,7 @@ export function PlayMode({ activity: a, onFinish, onClose }: { activity: Activit
     setStep(step + 1);
   };
   return (
-    <dialog ref={ref} onClose={onClose} aria-label={a.title} data-plan="gratis"
+    <dialog ref={ref} onClose={onClose} aria-label={a.title}
       className="m-0 h-dvh max-h-none w-full max-w-none bg-sun p-0 text-night">
       <div className="mx-auto flex min-h-full max-w-md flex-col">
         <div className="space-y-3 p-5">
