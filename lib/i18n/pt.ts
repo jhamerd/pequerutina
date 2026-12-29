@@ -51,7 +51,7 @@ export const pt: Dict = {
     const y = Math.floor(months / 12), m = months % 12;
     return [y ? n(y, "ano", "anos") : "", m || !y ? n(m, "mês", "meses") : ""].filter(Boolean).join(" e ");
   },
-  nav: { today: "Hoje", games: "Brincadeiras", routine: "Rotina", profile: "Perfil" },
+  nav: { today: "Hoje", games: "Jogos", routine: "Rotina", progress: "Progresso", profile: "Família" },
   language: "Idioma",
   automatic: "Automático (do seu aparelho)",
 
@@ -220,6 +220,7 @@ export const pt: Dict = {
 
   playToday: "Vamos brincar hoje?",
   worldOf: (name: string) => `O mundo de ${name}`,
+  stats: { title: (name: string) => `A semana de ${name}`, next: "Para os próximos dias", add: "Adicionar à rotina de hoje" },
   home: { headline: (min: number, name: string) => `${min} minutos que ${name} vai lembrar.`, allDone: "Hoje brincaram de tudo!", start: "Começar", now: "Agora", later: (title: string) => `Depois: ${title}`, plan: (age: string) => `Plano de hoje · ${age}`, adjust: "Ajustar por tempo ou materiais", routineDone: "Rotina de hoje completa" },
   todayGames: (done: number, total: number) => `${done} de ${total} brincadeiras de hoje`,
   weekStars: "Sua semana em estrelas",

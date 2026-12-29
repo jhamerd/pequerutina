@@ -7,7 +7,7 @@ import { useApp } from "@/components/AppProvider";
 import { FilterBar } from "@/components/Filters";
 import { NoteBox } from "@/components/NoteBox";
 import { Upsell } from "@/components/Upsell";
-import { HoyHeader, NowBar, PlanTitle, WeekStars } from "@/components/HoyHeader";
+import { HoyHeader, NowBar, PlanTitle } from "@/components/HoyHeader";
 import { reason } from "@/lib/recommend";
 
 export default function Hoy() {
@@ -59,7 +59,7 @@ export default function Hoy() {
         <SlidersHorizontal size={18} aria-hidden />{t.home.adjust}
       </button>
       {(adjust || filtering) && <FilterBar />}
-      {premium ? <WeekStars /> : <Upsell />}
+      {!premium && <Upsell />}
       <NoteBox />
     </>
   );

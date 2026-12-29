@@ -1,6 +1,12 @@
 import { daysBetween } from "./dates";
 import type { Activity, RoutineEntry, Skill } from "./types";
 
+/** Las fechas de los últimos 7 días, de la más antigua a hoy. */
+export function lastDays(date: string): string[] {
+  const today = new Date(`${date}T12:00:00Z`).getTime();
+  return Array.from({ length: 7 }, (_, i) => new Date(today - (6 - i) * 86_400_000).toISOString().slice(0, 10));
+}
+
 /** Lo completado en los últimos 7 días, contando hoy. */
 export function weekSummary(routines: RoutineEntry[], activities: Activity[], childId: string, date: string) {
   const done = routines.filter((r) => {

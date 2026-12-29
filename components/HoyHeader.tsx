@@ -1,8 +1,8 @@
 "use client";
-import { ChevronRight, Star } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { ageLabel, daysBetween } from "@/lib/dates";
+import { ageLabel } from "@/lib/dates";
 import { habitsFor } from "@/lib/habits";
 import { slotByHour } from "@/lib/routine";
 import type { Slot } from "@/lib/types";
@@ -10,13 +10,6 @@ import { useApp } from "./AppProvider";
 import { useI18n } from "./LangProvider";
 import { Brand } from "./Logo";
 import { PlayMode } from "./PlayMode";
-
-/** Lunes a domingo de la semana de la fecha dada. */
-export function weekDays(date: string): string[] {
-  const d = new Date(`${date}T12:00:00Z`);
-  const monday = d.getTime() - ((d.getUTCDay() + 6) % 7) * 86_400_000;
-  return Array.from({ length: 7 }, (_, i) => new Date(monday + i * 86_400_000).toISOString().slice(0, 10));
-}
 
 const SLOTS: Slot[] = ["manana", "tarde", "noche"];
 
@@ -91,31 +84,6 @@ export function NowBar() {
       ) : <span className="flex-1 font-bold">{items.every((i) => isDone(i.key)) ? t.home.routineDone : t.nav.routine}</span>}
       <ChevronRight size={20} aria-hidden className="shrink-0" />
     </Link>
-  );
-}
-
-export function WeekStars() {
-  const { child, date, data } = useApp();
-  const { t, locale } = useI18n();
-  const active = new Set(data.routines.filter((r) => r.childId === child.id && r.completed && daysBetween(r.date, date) >= 0).map((r) => r.date));
-  const days = weekDays(date);
-  const letter = new Intl.DateTimeFormat(locale, { weekday: "narrow", timeZone: "UTC" });
-  const colors = ["bg-coral", "bg-sun", "bg-mint", "bg-lila", "bg-sky"];
-
-  return (
-    <section className="rounded-3xl border border-line bg-card p-4">
-      <div className="mb-2 flex justify-between font-extrabold"><h2>{t.weekStars}</h2><span>{days.filter((d) => active.has(d)).length}/7</span></div>
-      <ul className="grid grid-cols-7 gap-1 text-center text-xs font-bold">
-        {days.map((d, i) => (
-          <li key={d} className="flex flex-col items-center gap-1">
-            <span className={`grid size-9 place-items-center rounded-full ${active.has(d) ? `pop ${colors[i % colors.length]}` : "bg-cream text-muted"} ${d === date ? "ring-2 ring-night" : ""}`}>
-              <Star size={18} fill="currentColor" aria-label={active.has(d) ? t.completed : undefined} aria-hidden={!active.has(d)} />
-            </span>
-            {letter.format(new Date(`${d}T12:00:00Z`))}
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

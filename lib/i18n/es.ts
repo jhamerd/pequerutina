@@ -31,7 +31,7 @@ export const es = {
     const y = Math.floor(months / 12), m = months % 12;
     return [y ? n(y, "año", "años") : "", m || !y ? n(m, "mes", "meses") : ""].filter(Boolean).join(" y ");
   },
-  nav: { today: "Hoy", games: "Dinámicas", routine: "Rutina", profile: "Perfil" },
+  nav: { today: "Hoy", games: "Juegos", routine: "Rutina", progress: "Avance", profile: "Familia" },
   language: "Idioma",
   automatic: "Automático (según tu dispositivo)",
 
@@ -200,6 +200,7 @@ export const es = {
 
   playToday: "¿Jugamos hoy?",
   worldOf: (name: string) => `El mundo de ${name}`,
+  stats: { title: (name: string) => `La semana de ${name}`, next: "Para lo que viene", add: "Agregar a la rutina de hoy" },
   home: { headline: (min: number, name: string) => `${min} minutos que ${name} va a recordar.`, allDone: "¡Hoy lo jugaron todo!", start: "Empezar", now: "Ahora", later: (title: string) => `Luego: ${title}`, plan: (age: string) => `Plan de hoy · ${age}`, adjust: "Ajustar por tiempo o materiales", routineDone: "Rutina de hoy completa" },
   todayGames: (done: number, total: number) => `${done} de ${total} juegos de hoy`,
   weekStars: "Tu semana en estrellas",

@@ -1,6 +1,6 @@
 // Red primero; si no hay conexión, sirve lo último visto. No cachea Supabase ni /api.
-const CACHE = "pequerutina-v3";
-const SHELL = ["/hoy", "/dinamicas", "/rutina", "/perfil"];
+const CACHE = "pequerutina-v4";
+const SHELL = ["/hoy", "/dinamicas", "/rutina", "/avance", "/perfil"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(

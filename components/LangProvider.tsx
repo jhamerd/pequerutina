@@ -40,7 +40,7 @@ export function LangSelect() {
     <label className="flex items-center justify-between gap-3 text-sm font-bold">
       {t.language}
       <select value={choice ?? ""} onChange={(e) => setChoice(isLang(e.target.value) ? e.target.value : null)}
-        className="min-h-11 rounded-full border border-line bg-card px-3 font-normal">
+        className="min-h-11 min-w-0 max-w-full rounded-full border border-line bg-card px-3 font-normal">
         <option value="">{t.automatic}</option>
         {Object.entries(LANGS).map(([id, name]) => <option key={id} value={id} lang={id}>{name}</option>)}
       </select>

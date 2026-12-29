@@ -2,16 +2,16 @@
 import { useI18n } from "./LangProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, Shapes, Sun, UserRound } from "lucide-react";
+import { CalendarCheck, ChartColumn, Shapes, Sun, UsersRound } from "lucide-react";
 
-const TABS = [["/hoy", "today", Sun], ["/dinamicas", "games", Shapes], ["/rutina", "routine", CalendarCheck], ["/perfil", "profile", UserRound]] as const;
+const TABS = [["/hoy", "today", Sun], ["/dinamicas", "games", Shapes], ["/rutina", "routine", CalendarCheck], ["/avance", "progress", ChartColumn], ["/perfil", "profile", UsersRound]] as const;
 
 export function BottomNav() {
   const path = usePathname();
   const { t } = useI18n();
   return (
     <nav className="fixed inset-x-0 bottom-0 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]">
-      <ul className="mx-auto grid max-w-md grid-cols-4">
+      <ul className="mx-auto grid max-w-md grid-cols-5">
         {TABS.map(([href, label, Icon]) => {
           const on = path === href;
           return (
