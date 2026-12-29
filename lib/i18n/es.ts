@@ -217,6 +217,10 @@ export const es = {
       summary: (name: string, games: number) => (games ? `Esta semana jugaron ${n(games, "vez", "veces")} con ${name}. Mira su avance ⭐` : `Nueva semana para jugar con ${name}. Empiecen con 10 minutos ⭐`),
     },
   },
+  invite: {
+    pending: "Te invitaron: crea tu cuenta y tendrás Premium de regalo.", ok: "🎁 ¡Listo! Ya tienes Premium de regalo.", full: "Esta invitación ya no tiene cupos.", closed: "Esta invitación ya no está disponible.",
+    until: (d: string) => `Tienes Premium de regalo hasta el ${d}.`,
+  },
   logros: {
     title: "Logros", celebrate: (name: string) => `¡Nuevo logro de ${name}! 🎉`,
     atAge: (age: string) => `Lo que la mayoría de niños hace a los ${age}. Marca lo que ya hace.`,

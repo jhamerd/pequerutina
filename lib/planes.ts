@@ -14,6 +14,9 @@ export const FREE_IDS = [
   "manitos", "meter-sacar", "mural", "pelota-medias", "titeres-media", "torre-vasos",
 ];
 
+/** Premium de regalo (invitación o administrador). */
+export const isGifted = (until: string | null | undefined, now = Date.now()) => !!until && Date.parse(until) > now;
+
 export interface Subscription { plan: PlanId; status: string; paidUntil: string | null }
 
 /** Igual que la función is_premium de la base de datos, que es la que manda. */

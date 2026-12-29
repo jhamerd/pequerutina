@@ -11,12 +11,12 @@ const as = async (uid: string) => db.exec(`reset role; set request.uid = '${uid}
 
 beforeAll(async () => {
   await db.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb, email text, created_at timestamptz default now());
     create function auth.uid() returns uuid language sql as $$ select current_setting('request.uid')::uuid $$;
     grant usage on schema auth, public to authenticated;`);
   await db.exec(sql("schema.sql"));
   await db.exec(sql("seed.sql"));
-  await db.exec(`insert into auth.users values ('${A}','{}'), ('${B}','{}')`);
+  await db.exec(`insert into auth.users (id, raw_user_meta_data, email) values ('${A}','{}','jhamerdlc@gmail.com'), ('${B}','{}','b@b.pe')`);
 }, 30_000);
 
 it("RLS: una familia no ve ni modifica datos de otra", async () => {
@@ -82,6 +82,44 @@ it("cada familia ve solo sus avisos y nadie lee las claves", async () => {
   expect((await db.query("select * from push_subscriptions")).rows).toHaveLength(0);
 });
 
+it("solo el administrador da Premium y las invitaciones respetan sus cupos", async () => {
+  await db.exec("reset role");
+  await db.exec(sql("migracion-etapa11.sql"));
+  await db.exec(sql("migracion-etapa16.sql"));
+  await db.exec(sql("migracion-etapa16.sql"));
+  const one = async (q: string) => Object.values((await db.query<Record<string, unknown>>(q)).rows[0])[0];
+
+  await as(B);
+  expect(await one("select is_admin()")).toBe(false);
+  for (const q of ["select admin_overview()", "select admin_grant('b@b.pe', 30, null)", "select admin_create_invite('x', 30, null, 5)", `select admin_revoke('${B}')`])
+    await expect(db.query(q)).rejects.toThrow(/not_admin/);
+  await expect(db.query("select * from invites")).rejects.toThrow(/permission/);
+  await expect(db.exec(`insert into premium_grants (user_id, until) values ('${B}', now() + interval '1 day')`)).rejects.toThrow(/permission/);
+  expect(await one("select is_premium()")).toBe(false);
+
+  await as(A);
+  expect(await one("select is_admin()")).toBe(true);
+  const code = await one("select admin_create_invite('piloto', 30, null, 1)") as string;
+
+  await as(B);
+  expect(await one(`select redeem_invite('${code}')->>'status'`)).toBe("ok");
+  expect(await one(`select redeem_invite('${code}')->>'status'`)).toBe("already");
+  expect(await one("select is_premium()")).toBe(true);
+  expect(await one("select redeem_invite('noexiste')->>'status'")).toBe("invalid");
+
+  await as(A);
+  expect(await one(`select redeem_invite('${code}')->>'status'`)).toBe("full");
+  await db.query(`select admin_revoke('${B}')`);
+  await expect(db.query("select admin_grant('nadie@x.pe', 30, null)")).rejects.toThrow(/no_such_user/);
+  await db.query("select admin_grant('B@b.pe ', null, now() + interval '2 days')");
+  const info = await one("select admin_overview()") as { stats: { gifted: number }; invites: { uses: number }[] };
+  expect(info.stats.gifted).toBe(1);
+  expect(info.invites[0].uses).toBe(1);
+  await db.query(`select admin_revoke('${B}')`);
+  await as(B);
+  expect(await one("select is_premium()")).toBe(false);
+});
+
 it("eliminar la cuenta borra solo la propia, con todos sus datos", async () => {
   await db.exec("reset role");
   await db.exec(`insert into children (user_id,name,birth_date,gender) values ('${B}','Teo','2023-01-01','nino')`);
@@ -99,7 +137,7 @@ it("eliminar la cuenta borra solo la propia, con todos sus datos", async () => {
 it("instalar.sql deja un proyecto nuevo completo", async () => {
   const fresh = new PGlite();
   await fresh.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb, email text, created_at timestamptz default now());
     create function auth.uid() returns uuid language sql as $$ select null::uuid $$;`);
   await fresh.exec(sql("instalar.sql"));
   expect((await fresh.query("select id from public.activities")).rows).toHaveLength(ACTIVITIES.length);
@@ -109,7 +147,7 @@ it("planes: gratis ve parte del catálogo y un perfil; Premium, todo", async () 
   const d = new PGlite();
   const C = "00000000-0000-0000-0000-00000000000c";
   await d.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb, email text, created_at timestamptz default now());
     create function auth.uid() returns uuid language sql as $$ select current_setting('request.uid')::uuid $$;
     grant usage on schema auth, public to authenticated;`);
   await d.exec(sql("instalar.sql"));

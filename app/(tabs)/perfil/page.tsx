@@ -16,7 +16,7 @@ import { Reminders } from "@/components/Reminders";
 import { Chip, PageTitle } from "@/components/ui";
 
 export default function Perfil() {
-  const { child, children, selectChild, saveChild, deleteChild, data, activities, signOut, email, premium } = useApp();
+  const { child, children, selectChild, saveChild, deleteChild, data, activities, signOut, email, premium, isAdmin } = useApp();
   const { t, locale } = useI18n();
   const fmt = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short" });
   const router = useRouter();
@@ -45,6 +45,7 @@ export default function Perfil() {
           <p className="mt-3 text-center text-xs text-muted">{t.photo.privacy}</p>
         </section>
       )}
+      {isAdmin && <Link href="/admin" className="mb-4 flex min-h-12 items-center justify-center rounded-full bg-night font-extrabold text-white">Panel de administrador</Link>}
       {!adding && !premium && <Upsell />}
       {!adding && <Reminders />}
       {signOut && <Link href="/premium" className="mb-4 block font-bold underline">{t.pay.myPlan}</Link>}

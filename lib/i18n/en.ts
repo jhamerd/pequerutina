@@ -237,6 +237,10 @@ export const en: Dict = {
       summary: (name: string, games: number) => (games ? `Games with ${name} this week: ${games}. See the progress ⭐` : `A new week to play with ${name}. Start with 10 minutes ⭐`),
     },
   },
+  invite: {
+    pending: "You have an invitation: create your account to get free Premium.", ok: "🎁 Done! You now have free Premium.", full: "This invitation has no places left.", closed: "This invitation is no longer available.",
+    until: (d: string) => `You have free Premium until ${d}.`,
+  },
   logros: {
     title: "Milestones", celebrate: (name: string) => `A new milestone for ${name}! 🎉`,
     atAge: (age: string) => `What most children do by ${age}. Check what yours already does.`,

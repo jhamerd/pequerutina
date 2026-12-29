@@ -1,6 +1,7 @@
 "use client";
 import { LangSelect, useI18n } from "./LangProvider";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { pendingInvite } from "@/lib/invitacion";
 import { authError } from "@/lib/auth-errors";
 import { supabase } from "@/lib/store/supabase";
 import { LEGAL_VERSION } from "@/lib/i18n/legal";
@@ -16,11 +17,14 @@ export function AuthForm() {
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const [invite, setInvite] = useState<string | null>(null);
+  useEffect(() => setInvite(pendingInvite()), []);
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true); setProblem(null);
     const res = signUp
-      ? await supabase!.auth.signUp({ email, password, options: { emailRedirectTo: location.origin, data: { accepted_terms: LEGAL_VERSION, accepted_at: new Date().toISOString() } } })
+      ? await supabase!.auth.signUp({ email, password, options: { emailRedirectTo: location.origin, data: { accepted_terms: LEGAL_VERSION, accepted_at: new Date().toISOString(), ...(invite ? { invite } : {}) } } })
       : await supabase!.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (res.error) setProblem(res.error);
@@ -48,6 +52,7 @@ export function AuthForm() {
     <main className="mx-auto max-w-md space-y-4 p-6">
       <h1><Brand className="text-3xl" logo="size-14" /></h1>
       <p className="text-muted">{t.tagline}</p>
+      {invite && <p role="status" className="rounded-2xl bg-sun p-3 font-bold text-night">{t.invite.pending}</p>}
       <form onSubmit={submit} className="space-y-3">
         <input className={input} type="email" required autoComplete="email" aria-label={t.email} placeholder={t.email} value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className={input} type="password" required minLength={8} autoComplete={signUp ? "new-password" : "current-password"} aria-label={t.password} placeholder={t.passwordHint} value={password} onChange={(e) => setPassword(e.target.value)} />

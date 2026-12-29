@@ -6,11 +6,11 @@ import { useApp } from "@/components/AppProvider";
 import { useI18n } from "@/components/LangProvider";
 import { PageTitle } from "@/components/ui";
 import { payApi } from "@/lib/pagos/cliente";
-import { PLANS, TRIAL_DAYS, type PlanId } from "@/lib/planes";
+import { isGifted, PLANS, TRIAL_DAYS, type PlanId } from "@/lib/planes";
 import { supabase } from "@/lib/store/supabase";
 
 export default function Premium() {
-  const { premium, subscription: s, email, reload } = useApp();
+  const { premium, subscription: s, giftUntil, email, reload } = useApp();
   const { t, locale } = useI18n();
   const [plan, setPlan] = useState<PlanId>("anual");
   const [payer, setPayer] = useState(email ?? "");
@@ -51,6 +51,7 @@ export default function Premium() {
         {t.pay.benefits.map((b) => <li key={b} className="flex items-center gap-2"><Check size={18} className="shrink-0 text-sage" aria-hidden />{b}</li>)}
       </ul>
       <p className="mb-4 text-sm text-muted">{t.pay.free}</p>
+      {isGifted(giftUntil) && <p role="status" className="mb-3 rounded-2xl bg-sun p-3 font-bold text-night">{t.invite.until(new Date(giftUntil!).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }))}</p>}
       {!supabase ? <p>{t.pay.demo}</p> : active ? (
         <div className="space-y-3">
           <p role="status" className="rounded-2xl bg-sage/30 p-3 font-bold">{t.pay.active}</p>

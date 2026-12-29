@@ -3,7 +3,7 @@ import type { Achievement, Activity, Child, Data, Note, RatingLog, RoutineEntry 
 
 /** Todo lo que la interfaz necesita persistir. Dos implementaciones: demo (navegador) y Supabase. */
 export interface Repo {
-  load(): Promise<Data & { activities: Activity[]; subscription?: Subscription | null }>;
+  load(): Promise<Data & { activities: Activity[]; subscription?: Subscription | null; giftUntil?: string | null }>;
   saveChild(c: Child): Promise<void>;
   deleteChild(id: string): Promise<void>;
   saveRoutine(e: RoutineEntry): Promise<void>;

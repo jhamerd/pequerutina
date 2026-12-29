@@ -17,7 +17,7 @@ export function supabaseRepo(db: SupabaseClient, userId: string): Repo {
   return {
     async load() {
       // Orden total (con desempate) para que las páginas no se salten ni repitan filas
-      const [children, activities, routines, logs, sub, milestones] = await Promise.all([
+      const [children, activities, routines, logs, sub, milestones, gift] = await Promise.all([
         fetchAll((from, to) => db.from("children").select("*").order("created_at").order("id").range(from, to)),
         fetchAll((from, to) => db.from("activities").select("*").order("id").range(from, to)),
         fetchAll((from, to) => db.from("daily_routines").select("*").order("routine_date", { ascending: false }).order("id").range(from, to)),
@@ -26,9 +26,11 @@ export function supabaseRepo(db: SupabaseClient, userId: string): Repo {
         // Si la tabla aún no se creó (etapa 14), la app abre igual, sin logros
         fetchAll((from, to) => db.from("child_milestones").select("*").order("child_id").order("milestone_id").range(from, to))
           .catch((e: Error) => { if (e.message.includes("child_milestones")) return []; throw e; }),
+        db.from("premium_grants").select("until").order("until", { ascending: false }).limit(1).maybeSingle(),
       ]);
       const s = check(sub) as { plan: PlanId; status: string; paid_until: string | null } | null;
       return {
+        giftUntil: (check(gift) as { until: string } | null)?.until ?? null,
         subscription: s && { plan: s.plan, status: s.status, paidUntil: s.paid_until },
         children: (children as any[]).map((c) => ({ id: c.id, name: c.name, birthDate: c.birth_date, gender: c.gender, interests: c.interests, hiddenHabits: c.hidden_habits, customHabits: c.custom_habits })),
         activities: (activities as any[]).map((a) => ({

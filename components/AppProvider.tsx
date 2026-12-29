@@ -9,7 +9,8 @@ import { withoutChild } from "@/lib/data";
 import { ageInMonths, today } from "@/lib/dates";
 import { newDayFilters, NO_FILTERS } from "@/lib/filters";
 import { newId } from "@/lib/id";
-import { isPremium, type Subscription } from "@/lib/planes";
+import { isGifted, isPremium, type Subscription } from "@/lib/planes";
+import { clearInvite, isInviteCode, pendingInvite } from "@/lib/invitacion";
 import { eligible, recommend } from "@/lib/recommend";
 import { dayPlan } from "@/lib/routine";
 import { localRepo } from "@/lib/store/local";
@@ -24,10 +25,10 @@ import { BottomNav } from "./BottomNav";
 import { LegalLinks } from "./LegalLinks";
 import { Chip } from "./ui";
 
-type State = Data & { activities: Activity[]; subscription?: Subscription | null };
+type State = Data & { activities: Activity[]; subscription?: Subscription | null; giftUntil?: string | null };
 
 interface App {
-  premium: boolean; subscription: Subscription | null; reload: () => void;
+  premium: boolean; subscription: Subscription | null; giftUntil: string | null; isAdmin: boolean; reload: () => void;
   photos: Record<string, string>; setPhoto: (key: string, file: File) => Promise<void>; removePhoto: (key: string) => Promise<void>;
   date: string; child: Child; months: number; children: Child[]; activities: Activity[];
   data: State; filters: Filters; setFilters: (f: Filters) => void; picks: Activity[];
@@ -112,6 +113,31 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
     if (userId && supabase && navigator.serviceWorker) avisos.touch().catch(() => {});
   }, [userId]);
 
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    setIsAdmin(false);
+    if (userId && supabase) supabase.rpc("is_admin").then(({ data }) => setIsAdmin(data === true));
+  }, [userId]);
+
+  // Enlace de invitación: se canjea cuando ya hay una cuenta
+  useEffect(() => { if (supabase) pendingInvite(); }, []);
+  const [inviteNotice, setInviteNotice] = useState("");
+  const metaInvite: unknown = session?.user.user_metadata?.invite;
+  useEffect(() => {
+    if (!userId || !supabase || !repo) return;
+    const fromLink = pendingInvite();
+    // Si confirmó el correo en otro navegador, el código viene guardado en su cuenta
+    const code = fromLink ?? (isInviteCode(metaInvite) ? metaInvite : null);
+    if (!code) return;
+    supabase.rpc("redeem_invite", { p_code: code }).then(({ data, error }) => {
+      if (error) return; // sin conexión: se intenta la próxima vez
+      clearInvite();
+      const status = (data as { status: string }).status;
+      if (status === "ok") { setInviteNotice(t.invite.ok); reload(); }
+      else if (fromLink && status !== "already") setInviteNotice(status === "full" ? t.invite.full : t.invite.closed);
+    });
+  }, [userId, repo, metaInvite, reload, t]);
+
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(""), 1800);
@@ -182,10 +208,10 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
   const canSwap = eligible(activities, months, filters).some((a) => !skippedIds.includes(a.id) && !picks.some((p) => p.id === a.id));
 
   // Sin cuentas (modo demo) no hay planes: todo está disponible
-  const premium = !supabase || isPremium(data.subscription);
+  const premium = !supabase || isPremium(data.subscription) || isGifted(data.giftUntil);
 
   const value: App = {
-    premium, subscription: data.subscription ?? null, reload,
+    premium, subscription: data.subscription ?? null, giftUntil: data.giftUntil ?? null, isAdmin, reload,
     restore,
     photos,
     setPhoto: async (key, file) => {
@@ -273,7 +299,12 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
               </nav>
             )}
             {/* La clave reinicia tarjetas abiertas y notas a medio escribir al cambiar de peque */}
-            <div key={child.id}>{page}</div>
+            <div key={child.id}>{inviteNotice && (
+          <p role="status" className="mb-3 flex items-center justify-between gap-3 rounded-2xl bg-sun p-3 font-bold text-night">
+            {inviteNotice}<button type="button" aria-label={t.play.close} className="shrink-0 px-2" onClick={() => setInviteNotice("")}>✕</button>
+          </p>
+        )}
+        {page}</div>
           </>
         )}
         {path === "/hoy" && <div className="mt-8"><LegalLinks /></div>}
