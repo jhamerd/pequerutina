@@ -98,5 +98,4 @@ Pendiente antes de vender: las dinámicas Premium aún viajan dentro del código
 - Página pública: `/libro-de-reclamaciones`. Las hojas quedan en Supabase → Table Editor → `complaints`.
 - Responde en máximo **15 días hábiles** (`due_date`) y anota la respuesta en `provider_response` y `responded_at`. La respuesta se envía por correo desde tu cuenta.
 - Copia automática por correo (al consumidor y a ti): en Vercel agrega `SMTP_PASS` (contraseña de aplicación de Gmail) y opcionalmente `SMTP_USER`.
-- **Pendiente:** completa el domicilio fiscal en `lib/empresa.ts`.
 - En una base ya instalada ejecuta `supabase/migracion-etapa12.sql`.
