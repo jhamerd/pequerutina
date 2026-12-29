@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, ChevronDown, Moon, Sun, Sunrise } from "lucide-react";
 import { habitsFor } from "@/lib/habits";
-import { percent } from "@/lib/routine";
+import { eligible } from "@/lib/recommend";
+import { percent, slotByHour } from "@/lib/routine";
 import type { Activity, Slot } from "@/lib/types";
 import { ActivityDetails, RatingButtons } from "./ActivityDetails";
 import { useApp } from "./AppProvider";
-import { PageTitle } from "./ui";
+import { Chip, PageTitle } from "./ui";
 
 const ICON = { manana: Sunrise, tarde: Sun, noche: Moon } as const;
 interface Item { key: string; slot: Slot; title: string; activity?: Activity }
@@ -56,6 +57,39 @@ function Row({ item: i }: { item: Item }) {
   );
 }
 
+function AddGame() {
+  const { activities, months, routine, plan } = useApp();
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [slot, setSlot] = useState<Slot>("manana");
+  // Todas las dinámicas de su edad que aún no están en la rutina de hoy
+  const list = eligible(activities, months, { time: null, energy: null, materials: null }).filter((a) => !routine.has(a.id));
+
+  return (
+    <div className="mb-5">
+      <button type="button" aria-expanded={open} onClick={() => { setSlot(slotByHour(new Date().getHours())); setOpen(!open); }}
+        className="min-h-12 w-full rounded-full bg-peach font-extrabold">{t.addGame}</button>
+      {open && (
+        <div className="mt-3 rounded-3xl border border-line bg-white p-3">
+          <div className="mb-3 flex justify-center gap-2">
+            {(Object.keys(t.slots) as Slot[]).map((x) => <Chip key={x} active={slot === x} onClick={() => setSlot(x)}>{t.slots[x]}</Chip>)}
+          </div>
+          {!list.length && <p className="text-center text-sm text-muted">{t.allAdded}</p>}
+          <ul className="max-h-72 space-y-2 overflow-y-auto">
+            {list.map((a) => (
+              <li key={a.id}>
+                <button type="button" onClick={() => { plan(a.id, slot); setOpen(false); }} className="flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl border border-sky bg-sky/15 px-3 py-2 text-left">
+                  <span className="font-bold">{a.title}</span><span className="shrink-0 text-xs text-muted">{a.duration} min</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Timeline() {
   const { child, months, activities, routine, isDone } = useApp();
   const { t, lang } = useI18n();
@@ -72,6 +106,7 @@ export function Timeline() {
       <div role="progressbar" aria-label={t.dayProgress} aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={done} className="mb-5 h-3 overflow-hidden rounded-full bg-line">
         <div className="h-full rounded-full bg-sage transition-all duration-500" style={{ width: `${percent(done, items.length)}%` }} />
       </div>
+      {months >= 12 && <AddGame key={child.id} />}
       <Link href="/perfil#habitos" className="mb-4 inline-block text-sm font-bold underline">{t.editHabits}</Link>
       {!items.length && <p className="text-center text-muted">{months < 12 ? t.routineFromOne : t.routineEmpty}</p>}
       {items.length > 0 && (Object.keys(t.slots) as Slot[]).map((slot) => {

@@ -102,6 +102,8 @@ export const en: Dict = {
   inTodayRoutine: "In today's routine",
   addToRoutine: "Add to today's routine",
   removeFromRoutine: "Remove from routine",
+  addGame: "+ Add a game",
+  allAdded: "You've added every available game.",
   materialsTitle: "Materials",
   nothingNeeded: "Nothing, just the two of you",
   stepsTitle: "Step by step",

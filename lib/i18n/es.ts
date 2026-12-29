@@ -82,6 +82,8 @@ export const es = {
   inTodayRoutine: "En la rutina de hoy",
   addToRoutine: "Agregar a la rutina de hoy",
   removeFromRoutine: "Quitar de la rutina",
+  addGame: "+ Agregar dinámica",
+  allAdded: "Ya agregaste todas las dinámicas disponibles.",
   materialsTitle: "Materiales",
   nothingNeeded: "Nada, solo ustedes",
   stepsTitle: "Paso a paso",

@@ -102,6 +102,8 @@ export const pt: Dict = {
   inTodayRoutine: "Na rotina de hoje",
   addToRoutine: "Adicionar à rotina de hoje",
   removeFromRoutine: "Remover da rotina",
+  addGame: "+ Adicionar brincadeira",
+  allAdded: "Você já adicionou todas as brincadeiras disponíveis.",
   materialsTitle: "Materiais",
   nothingNeeded: "Nada, só vocês",
   stepsTitle: "Passo a passo",
