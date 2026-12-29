@@ -7,6 +7,14 @@ export function lastDays(date: string): string[] {
   return Array.from({ length: 7 }, (_, i) => new Date(today - (6 - i) * 86_400_000).toISOString().slice(0, 10));
 }
 
+/** Días seguidos con algo completado. Hoy sin marcar todavía no rompe la racha. */
+export function streak(routines: RoutineEntry[], childId: string, date: string): number {
+  const ago = new Set(routines.filter((r) => r.childId === childId && r.completed).map((r) => daysBetween(r.date, date)));
+  let day = ago.has(0) ? 0 : 1, n = 0;
+  while (ago.has(day)) { n++; day++; }
+  return n;
+}
+
 /** Lo completado en los últimos 7 días, contando hoy. */
 export function weekSummary(routines: RoutineEntry[], activities: Activity[], childId: string, date: string) {
   const done = routines.filter((r) => {

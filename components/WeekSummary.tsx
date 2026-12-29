@@ -3,9 +3,10 @@ import { Check } from "lucide-react";
 import { useI18n } from "./LangProvider";
 import { eligible } from "@/lib/recommend";
 import { slotByHour } from "@/lib/routine";
-import { lastDays, weekSummary } from "@/lib/summary";
+import { lastDays, streak, weekSummary } from "@/lib/summary";
 import type { Skill } from "@/lib/types";
 import { useApp } from "./AppProvider";
+import { Milestones } from "./Milestones";
 
 const BAR: Record<Skill, string> = {
   motricidad_gruesa: "bg-coral", lenguaje: "bg-[#8e72ec]", motricidad_fina: "bg-sun", autonomia: "bg-[#2f9fd0]", creatividad: "bg-[#22a98a]",
@@ -16,6 +17,7 @@ export function WeekSummary() {
   const { child, months, date, data, activities, routine, plan } = useApp();
   const { t, locale } = useI18n();
   const w = weekSummary(data.routines, activities, child.id, date);
+  const run = streak(data.routines, child.id, date);
   const max = Math.max(1, ...Object.values(w.skills));
   const active = new Set(data.routines.filter((r) => r.childId === child.id && r.completed).map((r) => r.date));
   const letter = new Intl.DateTimeFormat(locale, { weekday: "narrow", timeZone: "UTC" });
@@ -42,7 +44,10 @@ export function WeekSummary() {
           ))}
         </ul>
         <p className="mt-3 text-sm">{t.week(w.days, w.games, w.habits)}</p>
+        {run > 1 && <p className="mt-1 font-extrabold text-sun">🔥 {t.logros.streak(run)}</p>}
       </section>
+
+      <Milestones />
 
       <section className="rounded-3xl border border-line bg-card p-4">
         <h2 className="text-lg font-extrabold">{t.byArea}</h2>

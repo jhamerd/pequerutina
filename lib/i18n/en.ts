@@ -220,6 +220,15 @@ export const en: Dict = {
 
   playToday: "Shall we play today?",
   worldOf: (name: string) => `${name}'s world`,
+  logros: {
+    title: "Milestones", celebrate: (name: string) => `A new milestone for ${name}! 🎉`,
+    atAge: (age: string) => `What most children do by ${age}. Check what yours already does.`,
+    month: (logros: number, juegos: number) => `This month: ${logros} milestones checked, ${juegos} games`,
+    count: (done: number, total: number) => `${done} of ${total}`,
+    streak: (days: number) => `${days} days in a row`,
+    areas: { social: "Social and emotional", lenguaje: "Language", cognitivo: "Learning", movimiento: "Movement" },
+    disclaimer: "Every child has their own pace and this is not an assessment. If something worries you or a skill is lost, talk to your pediatrician. Adapted from CDC (USA) materials, free on their website; no endorsement implied:",
+  },
   stats: { title: (name: string) => `${name}'s week`, next: "Coming up", add: "Add to today's routine" },
   home: { headline: (min: number, name: string) => `${min} minutes ${name} will remember.`, allDone: "You played everything today!", start: "Start", now: "Now", later: (title: string) => `Next: ${title}`, plan: (age: string) => `Today's plan · ${age}`, adjust: "Adjust by time or materials", routineDone: "Today's routine is complete" },
   todayGames: (done: number, total: number) => `${done} of ${total} games today`,

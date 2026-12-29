@@ -2,8 +2,8 @@ import { DICT, type Lang } from "./i18n";
 import { RATINGS, SLOTS } from "./labels";
 import type { Activity, Child, Data, Rating, Slot } from "./types";
 
-export function makeBackup({ children, routines, ratings, notes }: Data): string {
-  return JSON.stringify({ app: "pequerutina", version: 1, children, routines, ratings, notes });
+export function makeBackup({ children, routines, ratings, notes, milestones }: Data): string {
+  return JSON.stringify({ app: "pequerutina", version: 1, children, routines, ratings, notes, milestones });
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -51,6 +51,11 @@ export function parseBackup(text: string, activities: Activity[], lang: Lang = "
       owned(r); ok(r.rating in RATINGS);
       return { childId: r.childId, date: r.date, activityId: r.activityId, rating: r.rating as Rating };
     }),
+    // Los respaldos anteriores no traen logros
+    ...(Array.isArray(raw.milestones) && { milestones: raw.milestones.map((m: any) => {
+      ok(m && typeof m === "object"); owned(m); ok(isText(m.milestoneId, 40));
+      return { childId: m.childId, milestoneId: m.milestoneId, date: m.date };
+    }) }),
     notes: raw.notes.map((n: any) => { owned(n); ok(UUID.test(n.id) && isText(n.text, 500)); return { id: n.id, childId: n.childId, date: n.date, text: n.text }; }),
   };
 }

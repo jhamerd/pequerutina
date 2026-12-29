@@ -25,4 +25,10 @@ export const localRepo: Repo = {
     write((d) => ({ ...d, notes: d.notes.some((x) => x.id === n.id) ? d.notes.map((x) => (x.id === n.id ? n : x)) : [n, ...d.notes] }));
   },
   async deleteNote(id) { write((d) => ({ ...d, notes: d.notes.filter((x) => x.id !== id) })); },
+  async setMilestone(a, achieved) {
+    write((d) => {
+      const rest = (d.milestones ?? []).filter((x) => !(x.childId === a.childId && x.milestoneId === a.milestoneId));
+      return { ...d, milestones: achieved ? [...rest, a] : rest };
+    });
+  },
 };

@@ -57,6 +57,19 @@ it("la migración de la etapa 5 se puede repetir", async () => {
   expect((await db.query("select hidden_habits, custom_habits from children")).rows[0]).toEqual({ hidden_habits: [], custom_habits: [] });
 });
 
+it("los logros son privados de cada familia y la migración se puede repetir", async () => {
+  await db.exec("reset role");
+  await db.exec(sql("migracion-etapa14.sql"));
+  await db.exec(sql("migracion-etapa14.sql"));
+  await as(A);
+  const { rows } = await db.query<{ id: string }>("select id from children limit 1");
+  const kid = rows[0].id;
+  await db.exec(`insert into child_milestones values ('${kid}','36-lenguaje-0','2026-12-29')`);
+  await as(B);
+  expect((await db.query("select * from child_milestones")).rows).toHaveLength(0);
+  await expect(db.exec(`insert into child_milestones values ('${kid}','36-lenguaje-1','2026-12-29')`)).rejects.toThrow(/row-level/);
+});
+
 it("eliminar la cuenta borra solo la propia, con todos sus datos", async () => {
   await db.exec("reset role");
   await db.exec(`insert into children (user_id,name,birth_date,gender) values ('${B}','Teo','2023-01-01','nino')`);

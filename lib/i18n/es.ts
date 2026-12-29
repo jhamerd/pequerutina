@@ -200,6 +200,15 @@ export const es = {
 
   playToday: "¿Jugamos hoy?",
   worldOf: (name: string) => `El mundo de ${name}`,
+  logros: {
+    title: "Logros", celebrate: (name: string) => `¡Nuevo logro de ${name}! 🎉`,
+    atAge: (age: string) => `Lo que la mayoría de niños hace a los ${age}. Marca lo que ya hace.`,
+    month: (logros: number, juegos: number) => `Este mes: ${n(logros, "logro marcado", "logros marcados")} y ${n(juegos, "juego", "juegos")}`,
+    count: (done: number, total: number) => `${done} de ${total}`,
+    streak: (days: number) => `${days} días seguidos`,
+    areas: { social: "Social y emocional", lenguaje: "Lenguaje", cognitivo: "Aprendizaje", movimiento: "Movimiento" },
+    disclaimer: "Cada niño tiene su ritmo y esto no es una evaluación. Si algo te preocupa o perdió algo que ya hacía, consulta a su pediatra. Adaptado de materiales de los CDC (EE. UU.), gratis en su web; no implica que respalden esta app:",
+  },
   stats: { title: (name: string) => `La semana de ${name}`, next: "Para lo que viene", add: "Agregar a la rutina de hoy" },
   home: { headline: (min: number, name: string) => `${min} minutos que ${name} va a recordar.`, allDone: "¡Hoy lo jugaron todo!", start: "Empezar", now: "Ahora", later: (title: string) => `Luego: ${title}`, plan: (age: string) => `Plan de hoy · ${age}`, adjust: "Ajustar por tiempo o materiales", routineDone: "Rutina de hoy completa" },
   todayGames: (done: number, total: number) => `${done} de ${total} juegos de hoy`,

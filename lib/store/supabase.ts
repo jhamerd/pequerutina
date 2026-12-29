@@ -17,12 +17,15 @@ export function supabaseRepo(db: SupabaseClient, userId: string): Repo {
   return {
     async load() {
       // Orden total (con desempate) para que las páginas no se salten ni repitan filas
-      const [children, activities, routines, logs, sub] = await Promise.all([
+      const [children, activities, routines, logs, sub, milestones] = await Promise.all([
         fetchAll((from, to) => db.from("children").select("*").order("created_at").order("id").range(from, to)),
         fetchAll((from, to) => db.from("activities").select("*").order("id").range(from, to)),
         fetchAll((from, to) => db.from("daily_routines").select("*").order("routine_date", { ascending: false }).order("id").range(from, to)),
         fetchAll((from, to) => db.from("activity_logs").select("*").order("created_at", { ascending: false }).order("id").range(from, to)),
         db.from("subscriptions").select("plan,status,paid_until").maybeSingle(),
+        // Si la tabla aún no se creó (etapa 14), la app abre igual, sin logros
+        fetchAll((from, to) => db.from("child_milestones").select("*").order("child_id").order("milestone_id").range(from, to))
+          .catch((e: Error) => { if (e.message.includes("child_milestones")) return []; throw e; }),
       ]);
       const s = check(sub) as { plan: PlanId; status: string; paid_until: string | null } | null;
       return {
@@ -34,6 +37,7 @@ export function supabaseRepo(db: SupabaseClient, userId: string): Repo {
         })),
         routines: (routines as any[]).map((r) => ({ childId: r.child_id, date: r.routine_date, itemKey: r.item_key, slot: r.slot, activityId: r.activity_id, completed: r.completed, planned: r.planned, skipped: r.skip_order })),
         ratings: (logs as any[]).filter((l) => l.rating).map((l) => ({ childId: l.child_id, date: l.log_date, activityId: l.activity_id, rating: l.rating })),
+        milestones: (milestones as any[]).map((m) => ({ childId: m.child_id, milestoneId: m.milestone_id, date: m.achieved_on })),
         notes: (logs as any[]).filter((l) => l.note).map((l) => ({ id: l.id, childId: l.child_id, date: l.log_date, text: l.note })),
       };
     },
@@ -53,5 +57,10 @@ export function supabaseRepo(db: SupabaseClient, userId: string): Repo {
     },
     async saveNote(n) { check(await db.from("activity_logs").upsert({ id: n.id, child_id: n.childId, log_date: n.date, note: n.text })); },
     async deleteNote(id) { check(await db.from("activity_logs").delete().eq("id", id)); },
+    async setMilestone(a, achieved) {
+      check(achieved
+        ? await db.from("child_milestones").upsert({ child_id: a.childId, milestone_id: a.milestoneId, achieved_on: a.date })
+        : await db.from("child_milestones").delete().eq("child_id", a.childId).eq("milestone_id", a.milestoneId));
+    },
   };
 }

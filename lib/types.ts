@@ -21,5 +21,8 @@ export interface RoutineEntry { childId: string; date: string; itemKey: string; 
 export interface RatingLog { childId: string; date: string; activityId: string; rating: Rating }
 export interface Note { id: string; childId: string; date: string; text: string }
 
-export interface Data { children: Child[]; routines: RoutineEntry[]; ratings: RatingLog[]; notes: Note[] }
+/** Algo que el padre vio lograr a su peque, con la fecha en que lo marcó. */
+export interface Achievement { childId: string; milestoneId: string; date: string }
+
+export interface Data { children: Child[]; routines: RoutineEntry[]; ratings: RatingLog[]; notes: Note[]; milestones?: Achievement[] }
 export interface Filters { time: 10 | 20 | 30 | null; energy: Energy | null; materials: string[] | null }

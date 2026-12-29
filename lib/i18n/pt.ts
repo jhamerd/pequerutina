@@ -220,6 +220,15 @@ export const pt: Dict = {
 
   playToday: "Vamos brincar hoje?",
   worldOf: (name: string) => `O mundo de ${name}`,
+  logros: {
+    title: "Conquistas", celebrate: (name: string) => `Nova conquista de ${name}! 🎉`,
+    atAge: (age: string) => `O que a maioria das crianças faz aos ${age}. Marque o que já faz.`,
+    month: (logros: number, juegos: number) => `Este mês: ${logros} conquistas marcadas e ${juegos} brincadeiras`,
+    count: (done: number, total: number) => `${done} de ${total}`,
+    streak: (days: number) => `${days} dias seguidos`,
+    areas: { social: "Social e emocional", lenguaje: "Linguagem", cognitivo: "Aprendizagem", movimiento: "Movimento" },
+    disclaimer: "Cada criança tem seu ritmo e isto não é uma avaliação. Se algo preocupar ou se perdeu uma habilidade, fale com o pediatra. Adaptado de materiais do CDC (EUA), grátis no site deles; não há endosso:",
+  },
   stats: { title: (name: string) => `A semana de ${name}`, next: "Para os próximos dias", add: "Adicionar à rotina de hoje" },
   home: { headline: (min: number, name: string) => `${min} minutos que ${name} vai lembrar.`, allDone: "Hoje brincaram de tudo!", start: "Começar", now: "Agora", later: (title: string) => `Depois: ${title}`, plan: (age: string) => `Plano de hoje · ${age}`, adjust: "Ajustar por tempo ou materiais", routineDone: "Rotina de hoje completa" },
   todayGames: (done: number, total: number) => `${done} de ${total} brincadeiras de hoje`,

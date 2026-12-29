@@ -36,6 +36,7 @@ interface App {
   canSwap: boolean; swapped: number; swap: (activityId: string) => void; undoSwaps: () => void;
   isDone: (itemKey: string) => boolean; toggle: (itemKey: string, slot: Slot, activityId: string | null) => void;
   ratingOf: (activityId: string) => Rating | undefined; rate: (activityId: string, r: Rating) => void;
+  achievedOn: (milestoneId: string) => string | undefined; toggleMilestone: (milestoneId: string) => void;
   addNote: (text: string) => void; editNote: (n: Note, text: string) => void; deleteNote: (id: string) => void; signOut?: () => void; email?: string;
 }
 
@@ -155,6 +156,7 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
       for (const r of d.routines) await repo.saveRoutine(r);
       for (const r of d.ratings) await repo.saveRating(r);
       for (const n of d.notes) await repo.saveNote(n);
+      for (const m of d.milestones ?? []) await repo.setMilestone(m, true);
     } catch {
       throw new Error(t.restoreError);
     } finally {
@@ -228,6 +230,16 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
       const entry = { childId: child.id, date, activityId, rating };
       commit((d) => ({ ...d, ratings: [...d.ratings.filter((r) => !(r.childId === child.id && r.date === date && r.activityId === activityId)), entry] }), () => repo.saveRating(entry));
       setToast(t.toast.rated);
+    },
+    achievedOn: (id) => data.milestones?.find((m) => m.childId === child.id && m.milestoneId === id)?.date,
+    toggleMilestone: (milestoneId) => {
+      const achieved = !data.milestones?.some((m) => m.childId === child.id && m.milestoneId === milestoneId);
+      const entry = { childId: child.id, milestoneId, date };
+      commit((d) => {
+        const rest = (d.milestones ?? []).filter((m) => !(m.childId === child.id && m.milestoneId === milestoneId));
+        return { ...d, milestones: achieved ? [...rest, entry] : rest };
+      }, () => repo.setMilestone(entry, achieved));
+      if (achieved) setToast(t.logros.celebrate(child.name));
     },
     addNote: (text) => {
       const note: Note = { id: newId(), childId: child.id, date, text };
