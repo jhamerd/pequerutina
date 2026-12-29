@@ -10,7 +10,7 @@ export function WeekSummary() {
   const w = weekSummary(data.routines, activities, child.id, date);
   const max = Math.max(1, ...Object.values(w.skills));
   return (
-    <section className="mb-5 rounded-3xl border border-line bg-white p-4">
+    <section className="mb-5 rounded-3xl border border-line bg-card p-4">
       <h2 className="text-lg font-extrabold">{t.last7}</h2>
       <p className="text-sm">{t.week(w.days, w.games, w.habits)}</p>
       <ul className="mt-3 space-y-2" aria-label={t.byArea}>

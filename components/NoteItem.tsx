@@ -17,7 +17,7 @@ export function NoteItem({ note, label }: { note: Note; label?: string }) {
   };
 
   return (
-    <li className="rounded-2xl border border-line bg-white p-3 text-sm">
+    <li className="rounded-2xl border border-line bg-card p-3 text-sm">
       {draft === null ? (
         <div className="flex items-start gap-3">
           {label && <span className="shrink-0 font-bold">{label}</span>}
@@ -29,7 +29,7 @@ export function NoteItem({ note, label }: { note: Note; label?: string }) {
         <form onSubmit={save} className="space-y-2">
           <textarea aria-label={t.noteText} rows={2} maxLength={500} autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} className="w-full rounded-xl border border-line bg-cream p-2" />
           <div className="flex gap-4 font-bold">
-            <button disabled={!draft.trim()} className="min-h-10 rounded-full bg-sage px-4 disabled:opacity-50">{t.save}</button>
+            <button disabled={!draft.trim()} className="min-h-10 rounded-full bg-sage text-on-primary px-4 disabled:opacity-50">{t.save}</button>
             <button type="button" className="underline" onClick={() => setDraft(null)}>{t.cancel}</button>
           </div>
         </form>

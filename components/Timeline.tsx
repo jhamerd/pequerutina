@@ -21,9 +21,9 @@ function Row({ item: i }: { item: Item }) {
   const on = isDone(i.key);
   const a = i.activity;
   const check = () => toggle(i.key, i.slot, a?.id ?? null);
-  const box = <span className={`grid size-7 shrink-0 place-items-center rounded-full border-2 border-sage ${on ? "pop bg-sage" : "bg-white"}`}>{on && <Check size={16} strokeWidth={3} aria-hidden />}</span>;
+  const box = <span className={`grid size-7 shrink-0 place-items-center rounded-full border-2 border-sage ${on ? "pop bg-sage text-on-primary" : "bg-card"}`}>{on && <Check size={16} strokeWidth={3} aria-hidden />}</span>;
   const title = <span className={`block font-bold ${on ? "line-through opacity-60" : ""}`}>{i.title}</span>;
-  const frame = `rounded-2xl border transition ${on ? "border-sage bg-sage/20" : a ? "border-sky bg-sky/15" : "border-line bg-white"}`;
+  const frame = `rounded-2xl border transition ${on ? "border-sage bg-sage/20" : a ? "border-sky bg-sky/15" : "border-line bg-card"}`;
 
   if (!a) {
     return (
@@ -45,7 +45,7 @@ function Row({ item: i }: { item: Item }) {
         </button>
       </div>
       {open && (
-        <div className="space-y-4 rounded-b-2xl border-t border-line bg-white p-4">
+        <div className="space-y-4 rounded-b-2xl border-t border-line bg-card p-4">
           <ActivityDetails activity={a} />
           <RatingButtons activityId={a.id} />
           {!picks.some((p) => p.id === a.id) && !on && (
@@ -68,9 +68,9 @@ function AddGame() {
   return (
     <div className="mb-5">
       <button type="button" aria-expanded={open} onClick={() => { setSlot(slotByHour(new Date().getHours())); setOpen(!open); }}
-        className="min-h-12 w-full rounded-full bg-peach font-extrabold">{t.addGame}</button>
+        className="min-h-12 w-full rounded-full bg-sun text-night font-extrabold">{t.addGame}</button>
       {open && (
-        <div className="mt-3 rounded-3xl border border-line bg-white p-3">
+        <div className="mt-3 rounded-3xl border border-line bg-card p-3">
           <div className="mb-3 flex justify-center gap-2">
             {(Object.keys(t.slots) as Slot[]).map((x) => <Chip key={x} active={slot === x} onClick={() => setSlot(x)}>{t.slots[x]}</Chip>)}
           </div>

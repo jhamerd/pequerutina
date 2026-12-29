@@ -198,6 +198,14 @@ export const es = {
   save: "Guardar",
   cancel: "Cancelar",
 
+  playToday: "¿Jugamos hoy?",
+  worldOf: (name: string) => `El mundo de ${name}`,
+  todayGames: (done: number, total: number) => `${done} de ${total} juegos de hoy`,
+  weekStars: "Tu semana en estrellas",
+  freePlan: "Gratis",
+  play: { start: "Jugar paso a paso", close: "Cerrar", next: "Siguiente paso", back: "Atrás", finish: "Terminar", done: "¡Lo lograron! 🎉", stepOf: (i: number, total: number) => `Paso ${i} de ${total}` },
+  photo: { title: "Fotos de la familia", parent: "Tu foto (mamá o papá)", parentShort: "Yo", add: "Subir foto", change: "Cambiar foto", remove: "Quitar", privacy: "Las fotos son privadas: solo se ven en tu cuenta.", error: "No se pudo guardar la foto. Prueba con otra imagen (JPG o PNG)." },
+
   last7: "Últimos 7 días",
   week: (days: number, games: number, habits: number) =>
     `${n(days, "día", "días")} con actividades · ${n(games, "dinámica", "dinámicas")} · ${n(habits, "hábito", "hábitos")}`,

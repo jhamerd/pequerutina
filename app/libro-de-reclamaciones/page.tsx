@@ -7,7 +7,7 @@ import { BOOK } from "@/lib/i18n/libro";
 import { MAX, type Complaint } from "@/lib/reclamos";
 
 const EMPTY: Complaint = { name: "", docType: "DNI", docNumber: "", address: "", phone: "", email: "", guardian: "", goodType: "servicio", amount: "", description: "", kind: "reclamo", detail: "", request: "", lang: "es" };
-const input = "block min-h-12 w-full rounded-2xl border border-line bg-white px-4 py-2";
+const input = "block min-h-12 w-full rounded-2xl border border-line bg-card px-4 py-2";
 
 export default function Libro() {
   const { t, lang } = useI18n();
@@ -52,7 +52,7 @@ export default function Libro() {
       <h1 className="text-2xl font-extrabold">{b.title}</h1>
       <p className="text-sm">{[COMPANY.name, `RUC ${COMPANY.ruc}`, COMPANY.address, COMPANY.email].filter(Boolean).join(" · ")}</p>
       {sent ? (
-        <article className="space-y-1 rounded-2xl border border-line bg-white p-4 text-sm">
+        <article className="space-y-1 rounded-2xl border border-line bg-card p-4 text-sm">
           <p role="status" className="font-extrabold print:hidden">{b.done} {sent.emailed ? b.emailed : b.notEmailed}</p>
           <h2 className="text-lg font-extrabold">{b.sheet} {b.number} {sent.code}</h2>
           {row(b.date, sent.date)}
@@ -67,7 +67,7 @@ export default function Libro() {
           <h3 className="pt-2 font-extrabold">{b.s4}</h3>
           <p>{b.pending} {sent.dueDate}</p>
           <p className="pt-2 text-xs">{b.legal} {b.deadline}</p>
-          <button type="button" onClick={() => window.print()} className="mt-3 min-h-12 w-full rounded-full bg-sage font-extrabold print:hidden">{b.print}</button>
+          <button type="button" onClick={() => window.print()} className="mt-3 min-h-12 w-full rounded-full bg-sage text-on-primary font-extrabold print:hidden">{b.print}</button>
         </article>
       ) : (
         <form onSubmit={submit} className="space-y-3">
@@ -88,7 +88,7 @@ export default function Libro() {
           {field("detail", b.detail, { area: true })}{field("request", b.request, { area: true })}
           <p className="text-xs text-muted">{b.legal} {b.deadline}</p>
           {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-          <button disabled={busy} className="min-h-12 w-full rounded-full bg-sage font-extrabold disabled:opacity-50">{busy ? b.sending : b.send}</button>
+          <button disabled={busy} className="min-h-12 w-full rounded-full bg-sage text-on-primary font-extrabold disabled:opacity-50">{busy ? b.sending : b.send}</button>
         </form>
       )}
       <div className="space-y-4 print:hidden"><LangSelect /><Link className="inline-block font-bold underline" href="/hoy">{t.backToApp}</Link></div>

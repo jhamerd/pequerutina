@@ -1,20 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #faf9f6;
-  --color-sage: #8fb9a8;
-  --color-peach: #f2b880;
-  --color-sky: #92b4ec;
-  --color-ink: #2f3b36;
-  --color-muted: #5f6b66;
-  --color-line: #ebe7df;
-  --color-danger: #a33a2a;
+  --color-cream: #fff8ee;
+  --color-card: #ffffff;
+  --color-ink: #1f1a3d;
+  --color-muted: #575275;
+  --color-line: #ede4d6;
+  --color-sage: #5b3df5;   /* color principal */
+  --color-on-primary: #ffffff;
+  --color-sky: #cdd9ff;
+  --color-peach: #ffc93c;
+  --color-sun: #ffc93c;
+  --color-night: #1f1a3d;
+  --color-coral: #ff9c80;
+  --color-mint: #a8e8cf;
+  --color-danger: #a62b1f;
   --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --font-display: "Baloo 2 Variable", "Nunito Variable", ui-rounded, sans-serif;
+}
+
+/* Cada plan tiene su propio aspecto: Gratis claro, Premium azul noche y dorado. */
+[data-plan="gratis"] {
+  --color-cream: #fff8ee; --color-card: #ffffff; --color-ink: #1f1a3d; --color-muted: #575275; --color-line: #ede4d6;
+  --color-sage: #5b3df5; --color-on-primary: #ffffff; --color-sky: #cdd9ff; --color-danger: #a62b1f;
+  color: var(--color-ink);
+}
+[data-plan="premium"] {
+  --color-cream: #14123a; --color-card: #221f55; --color-ink: #ffffff; --color-muted: #c9c6f0; --color-line: #3b377d;
+  --color-sage: #ffc93c; --color-on-primary: #14123a; --color-sky: #4b35c4; --color-danger: #ffa79d;
+  color-scheme: dark;
 }
 
 body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); }
+h1, h2 { font-family: var(--font-display); }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--color-sky); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--color-sage); outline-offset: 2px; }
 .pop { animation: pop 0.35s ease-out; }
 @keyframes pop { 50% { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .pop { animation: none; } * { transition: none !important; } }

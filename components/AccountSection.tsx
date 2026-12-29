@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { cancelSubscription } from "@/lib/pagos/cliente";
+import { removeAllPhotos } from "@/lib/fotos";
 import { supabase } from "@/lib/store/supabase";
 import { useI18n } from "./LangProvider";
 import { LegalLinks } from "./LegalLinks";
@@ -16,6 +17,7 @@ export function AccountSection({ signOut }: { signOut?: () => void }) {
     setBusy(true); setFailed(false);
     // Primero se corta el cobro; si no se puede, la cuenta no se borra
     if (!(await cancelSubscription())) { setBusy(false); setFailed(true); return; }
+    if (!(await removeAllPhotos())) { setBusy(false); setFailed(true); return; }
     const { error } = await supabase!.rpc("delete_my_account");
     if (error) { setBusy(false); setFailed(true); return; }
     // La cuenta ya no existe: solo se borra la sesión de este navegador

@@ -48,7 +48,7 @@ export default function Premium() {
     <>
       <PageTitle title={t.pay.title} />
       <ul className="mb-3 space-y-1">
-        {t.pay.benefits.map((b) => <li key={b} className="flex items-center gap-2"><Check size={18} className="text-ink" aria-hidden />{b}</li>)}
+        {t.pay.benefits.map((b) => <li key={b} className="flex items-center gap-2"><Check size={18} className="shrink-0 text-sage" aria-hidden />{b}</li>)}
       </ul>
       <p className="mb-4 text-sm text-muted">{t.pay.free}</p>
       {!supabase ? <p>{t.pay.demo}</p> : active ? (
@@ -60,7 +60,7 @@ export default function Premium() {
         <form onSubmit={subscribe} className="space-y-3">
           {premium && until && <p role="status" className="rounded-2xl bg-sage/30 p-3">{t.pay.until(until)}</p>}
           {(["anual", "mensual"] as const).map((p) => (
-            <label key={p} className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 bg-white px-4 ${plan === p ? "border-sage" : "border-line"}`}>
+            <label key={p} className={`flex min-h-20 cursor-pointer transition items-center gap-3 rounded-2xl border-2 bg-card px-4 ${plan === p ? "border-sun" : "border-line"}`}>
               <input type="radio" name="plan" checked={plan === p} onChange={() => setPlan(p)} className="accent-sage" />
               <span className="flex-1 font-bold">{p === "anual" ? t.pay.yearly : t.pay.monthly}</span>
               <span><strong>{price(p)}</strong> <span className="text-sm text-muted">{p === "anual" ? t.pay.perYear : t.pay.perMonth}</span></span>
@@ -68,9 +68,9 @@ export default function Premium() {
           ))}
           {!s?.paidUntil && <p className="text-sm">{t.pay.trial(TRIAL_DAYS)}</p>}
           <label className="block text-sm font-bold">{t.pay.email}
-            <input type="email" required value={payer} onChange={(e) => setPayer(e.target.value)} className="mt-1 block min-h-12 w-full rounded-2xl border border-line bg-white px-4 font-normal" />
+            <input type="email" required value={payer} onChange={(e) => setPayer(e.target.value)} className="mt-1 block min-h-12 w-full rounded-2xl border border-line bg-card px-4 font-normal" />
           </label>
-          <button disabled={busy} className="min-h-12 w-full rounded-full bg-peach font-extrabold disabled:opacity-50">{busy ? t.pay.redirecting : t.pay.subscribe}</button>
+          <button disabled={busy} className="min-h-12 w-full rounded-full bg-sun text-night font-extrabold disabled:opacity-50">{busy ? t.pay.redirecting : t.pay.subscribe}</button>
           {s?.status === "pending" && <p className="text-center text-sm">{t.pay.pending} <button type="button" className="font-bold underline" onClick={refresh}>{t.pay.refresh}</button></p>}
         </form>
       )}

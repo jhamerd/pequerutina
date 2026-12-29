@@ -37,7 +37,7 @@ export function RestoreButton({ activities, onRestore }: { activities: Activity[
   };
   return (
     <div>
-      <label className="block cursor-pointer rounded-full border border-line bg-white py-3 text-center font-bold">
+      <label className="block cursor-pointer rounded-full border border-line bg-card py-3 text-center font-bold">
         {busy ? t.restoring : t.restoreBackup}
         <input type="file" accept=".json,application/json" disabled={busy} onChange={pick} className="sr-only" />
       </label>

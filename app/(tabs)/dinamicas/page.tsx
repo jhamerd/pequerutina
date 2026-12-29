@@ -23,7 +23,7 @@ export default function Dinamicas() {
     <>
       <PageTitle title={t.nav.games} sub={t.gamesFor(list.length, child.name)} />
       <input type="search" value={text} onChange={(e) => setText(e.target.value)} aria-label={t.searchLabel} placeholder={t.searchPlaceholder}
-        className="mb-3 min-h-11 w-full rounded-full border border-line bg-white px-4" />
+        className="mb-3 min-h-11 w-full rounded-full border border-line bg-card px-4" />
       <FilterBar />
       <div role="group" aria-label={t.skillArea} className="mb-4 flex gap-2 overflow-x-auto pb-1">
         <Chip active={onlyFav} onClick={() => setOnlyFav(!onlyFav)}><Heart size={14} className="mr-1 inline" aria-hidden />{t.ratings.encanto}</Chip>

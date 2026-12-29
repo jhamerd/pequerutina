@@ -1,15 +1,16 @@
 "use client";
 import { useI18n } from "./LangProvider";
 import { useState } from "react";
-import { Check, ChevronDown, Clock } from "lucide-react";
+import { Check, ChevronDown, Clock, Play } from "lucide-react";
 import { slotByHour } from "@/lib/routine";
 import type { Activity, Slot } from "@/lib/types";
 import { ActivityDetails, RatingButtons } from "./ActivityDetails";
 import { useApp } from "./AppProvider";
+import { PlayMode } from "./PlayMode";
 import { Chip } from "./ui";
 
 const TINT: Record<Activity["skill"], string> = {
-  motricidad_fina: "bg-peach/25", motricidad_gruesa: "bg-sage/30", lenguaje: "bg-sky/25", autonomia: "bg-peach/40", creatividad: "bg-sky/35",
+  motricidad_fina: "bg-sun", motricidad_gruesa: "bg-coral", lenguaje: "bg-[#cdd9ff]", autonomia: "bg-[#ffe39a]", creatividad: "bg-mint",
 };
 export function ActivityCard({ activity: a }: { activity: Activity }) {
   const { isDone, toggle, picks, routine, plan, unplan } = useApp();
@@ -18,23 +19,34 @@ export function ActivityCard({ activity: a }: { activity: Activity }) {
   const key = `act:${a.id}`;
   const done = isDone(key);
   const slot = routine.get(a.id);
+  const [playing, setPlaying] = useState(false);
+  const mark = () => toggle(key, slot ?? slotByHour(new Date().getHours()), a.id);
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={`flex w-full items-start gap-3 p-4 text-left ${TINT[a.skill]}`}>
-        <span className="flex-1">
-          <span className="text-xs font-extrabold uppercase tracking-wide">{t.skills[a.skill]}</span>
-          <span className="block text-lg font-extrabold leading-tight">{done && <Check size={18} className="mr-1 inline" aria-label={t.completed} />}{a.title}</span>
-          <span className="block text-sm">{a.goal}</span>
-          <span className="mt-1 flex items-center gap-1 text-sm font-bold"><Clock size={14} aria-hidden />{a.duration} min · {t.energy[a.energy]}{slot && ` · ${t.inRoutine(t.slots[slot])}`}</span>
-        </span>
-        <ChevronDown aria-hidden className={`mt-1 shrink-0 transition ${open ? "rotate-180" : ""}`} />
-      </button>
+    <article className="overflow-hidden rounded-3xl border border-line bg-card shadow-sm">
+      <div className={`flex items-center gap-3 pr-4 text-night ${TINT[a.skill]}`}>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex flex-1 items-start gap-3 p-4 text-left">
+          <span className="flex-1">
+            <span className="text-xs font-extrabold uppercase tracking-wide">{t.skills[a.skill]}</span>
+            <span className="block font-display text-xl font-extrabold leading-tight">{a.title}</span>
+            <span className="block text-sm">{a.goal}</span>
+            <span className="mt-1 flex items-center gap-1 text-sm font-bold"><Clock size={14} aria-hidden />{a.duration} min · {t.energy[a.energy]}{slot && ` · ${t.inRoutine(t.slots[slot])}`}</span>
+          </span>
+          <ChevronDown aria-hidden className={`mt-1 shrink-0 transition ${open ? "rotate-180" : ""}`} />
+        </button>
+        <button type="button" aria-pressed={done} aria-label={`${done ? t.completed : t.markDone}: ${a.title}`} onClick={mark}
+          className={`grid size-13 shrink-0 place-items-center rounded-full border-3 border-night transition active:scale-90 ${done ? "pop bg-night text-sun" : "bg-white text-transparent"}`}>
+          <Check size={26} strokeWidth={3.5} aria-hidden />
+        </button>
+      </div>
       {open && (
         <div className="space-y-4 p-4">
+          <button type="button" onClick={() => setPlaying(true)} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sage font-extrabold text-on-primary">
+            <Play size={18} fill="currentColor" aria-hidden />{t.play.start}
+          </button>
           <ActivityDetails activity={a} />
-          <button type="button" aria-pressed={done} onClick={() => toggle(key, slot ?? slotByHour(new Date().getHours()), a.id)}
-            className={`min-h-12 w-full rounded-full font-extrabold ${done ? "bg-sage pop" : "bg-peach"}`}>
+          <button type="button" aria-pressed={done} onClick={mark}
+            className={`min-h-12 w-full rounded-full font-extrabold ${done ? "bg-sage text-on-primary pop" : "bg-sun text-night"}`}>
             {done ? `✓ ${t.completed}` : t.markDone}
           </button>
           <RatingButtons activityId={a.id} />
@@ -49,6 +61,7 @@ export function ActivityCard({ activity: a }: { activity: Activity }) {
           </div>
         </div>
       )}
+      {playing && <PlayMode activity={a} onFinish={() => { if (!done) mark(); }} onClose={() => setPlaying(false)} />}
     </article>
   );
 }

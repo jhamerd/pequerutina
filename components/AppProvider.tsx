@@ -13,6 +13,7 @@ import { eligible, recommend } from "@/lib/recommend";
 import { dayPlan } from "@/lib/routine";
 import { localRepo } from "@/lib/store/local";
 import { supabase, supabaseRepo } from "@/lib/store/supabase";
+import * as fotos from "@/lib/fotos";
 import type { Activity, Child, Data, Filters, Note, Rating, Slot } from "@/lib/types";
 import { AuthForm } from "./AuthForm";
 import { AccountSection } from "./AccountSection";
@@ -26,6 +27,7 @@ type State = Data & { activities: Activity[]; subscription?: Subscription | null
 
 interface App {
   premium: boolean; subscription: Subscription | null; reload: () => void;
+  photos: Record<string, string>; setPhoto: (key: string, file: File) => Promise<void>; removePhoto: (key: string) => Promise<void>;
   date: string; child: Child; months: number; children: Child[]; activities: Activity[];
   data: State; filters: Filters; setFilters: (f: Filters) => void; picks: Activity[];
   selectChild: (id: string) => void; saveChild: (c: Child) => void; deleteChild: (id: string) => void;
@@ -73,6 +75,24 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
   }, [repo]);
 
   useEffect(() => { setData(null); reload(); }, [reload]);
+
+  const [photos, setPhotos] = useState<Record<string, string>>({});
+  const childKeys = data?.children.map((c) => c.id).join(",") ?? "";
+  useEffect(() => {
+    setPhotos({});
+    let alive = true;
+    // Las fotos son un extra: si no se pueden cargar, la app sigue igual
+    fotos.loadPhotos(userId, childKeys.split(",").filter(Boolean)).then((p) => { if (alive) setPhotos(p); }).catch(() => {});
+    return () => { alive = false; };
+  }, [userId, childKeys]);
+
+  // Aspecto según el plan; la página de planes se muestra siempre con el estilo Premium
+  const dark = path === "/premium" || (!!data && (!supabase || isPremium(data.subscription)));
+  useEffect(() => {
+    document.body.dataset.plan = dark ? "premium" : "gratis";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#14123a" : "#fff8ee");
+    return () => { delete document.body.dataset.plan; };
+  }, [dark]);
 
   useEffect(() => {
     try {
@@ -124,7 +144,7 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
     return (
       <main className="mx-auto max-w-md space-y-4 p-8 text-center">
         <p role="alert" className="text-danger">{t.loadError(loadError)}</p>
-        <button type="button" className="min-h-12 w-full rounded-full bg-sage font-extrabold" onClick={() => { setLoadError(""); reload(); }}>{t.retry}</button>
+        <button type="button" className="min-h-12 w-full rounded-full bg-sage text-on-primary font-extrabold" onClick={() => { setLoadError(""); reload(); }}>{t.retry}</button>
         {signOut && <button type="button" className="font-bold underline" onClick={signOut}>{t.signOut}</button>}
       </main>
     );
@@ -167,10 +187,24 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
   const value: App = {
     premium, subscription: data.subscription ?? null, reload,
     restore,
+    photos,
+    setPhoto: async (key, file) => {
+      setError("");
+      try { const url = await fotos.savePhoto(userId, key, file); setPhotos((p) => ({ ...p, [key]: url })); }
+      catch { setError(t.photo.error); }
+    },
+    removePhoto: async (key) => {
+      setError("");
+      try { await fotos.removePhoto(userId, key); setPhotos((p) => { const next = { ...p }; delete next[key]; return next; }); }
+      catch { setError(t.photo.error); }
+    },
     date, child, months, data: { ...data, activities }, filters, picks, selectChild, saveChild,
     children: data.children, activities,
     setFilters: (f) => { setFiltersState(f); try { localStorage.setItem("pequerutina:filters", JSON.stringify({ ...f, date })); } catch {} },
-    deleteChild: (id) => commit((d) => withoutChild(d, id), () => repo.deleteChild(id)),
+    deleteChild: (id) => {
+      if (photos[id]) fotos.removePhoto(userId, id).catch(() => setError(t.photo.error));
+      commit((d) => withoutChild(d, id), () => repo.deleteChild(id));
+    },
     routine, canSwap, swapped: skippedIds.length,
     swap: (activityId) => {
       const itemKey = `act:${activityId}`;
@@ -220,7 +254,7 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       <main className="mx-auto max-w-md px-4 pt-5 pb-28">
-        {error && <p role="alert" className="mb-3 rounded-2xl bg-white p-3 text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="mb-3 rounded-2xl bg-card p-3 text-sm text-danger">{error}</p>}
         {path === "/perfil" || path === "/premium" ? page : (
           <>
             {data.children.length > 1 && (
@@ -235,7 +269,7 @@ export function AppProvider({ children: page }: { children: ReactNode }) {
         {path === "/hoy" && <div className="mt-8"><LegalLinks /></div>}
       </main>
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 flex justify-center">
-        {toast && <span className="pop rounded-full bg-ink px-4 py-2 text-sm font-bold text-white shadow-lg">{toast}</span>}
+        {toast && <span className="pop rounded-full border border-white/20 bg-night px-4 py-2 text-sm font-bold text-white shadow-lg">{toast}</span>}
       </div>
       <BottomNav />
     </Ctx.Provider>

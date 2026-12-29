@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Upsell } from "@/components/Upsell";
+import { PhotoPicker } from "@/components/Avatar";
+import { PARENT } from "@/lib/fotos";
 import { useApp } from "@/components/AppProvider";
 import { AccountSection } from "@/components/AccountSection";
 import { BackupSection } from "@/components/Backup";
@@ -34,6 +36,15 @@ export default function Perfil() {
         {children.map((c) => <Chip key={c.id} active={!adding && c.id === child.id} onClick={() => { setAdding(false); selectChild(c.id); }}>{c.name}</Chip>)}
         <Chip active={adding} onClick={() => (premium || !children.length ? setAdding(true) : router.push("/premium"))}>{t.add}</Chip>
       </div>
+      {!adding && (
+        <section aria-label={t.photo.title} className="mb-5 rounded-3xl border border-line bg-card p-4">
+          <div className="flex items-start gap-3">
+            <PhotoPicker key={child.id} id={child.id} name={child.name} label={child.name} />
+            <PhotoPicker id={PARENT} name={t.photo.parentShort} label={t.photo.parent} />
+          </div>
+          <p className="mt-3 text-center text-xs text-muted">{t.photo.privacy}</p>
+        </section>
+      )}
       {!adding && (premium ? <WeekSummary /> : <Upsell />)}
       {signOut && <Link href="/premium" className="mb-4 block font-bold underline">{t.pay.myPlan}</Link>}
       <ChildForm key={adding ? "new" : child.id} initial={adding ? undefined : child} onSave={(c) => { saveChild(c); setAdding(false); }} />
@@ -43,7 +54,7 @@ export default function Perfil() {
         <ul className="space-y-2">
           {history.map((h) => h.note
             ? <NoteItem key={h.key} note={h.note} label={fmt(h.date)} />
-            : <li key={h.key} className="flex gap-3 rounded-2xl border border-line bg-white p-3 text-sm"><span className="shrink-0 font-bold">{fmt(h.date)}</span>{h.text}</li>)}
+            : <li key={h.key} className="flex gap-3 rounded-2xl border border-line bg-card p-3 text-sm"><span className="shrink-0 font-bold">{fmt(h.date)}</span>{h.text}</li>)}
         </ul>
       ) : <p className="text-muted">{t.journalEmpty}</p>}
       <div className="mt-6"><LangSelect /></div>

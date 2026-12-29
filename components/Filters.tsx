@@ -31,7 +31,7 @@ export function FilterBar() {
         </Chip>
       </div>
       {open && (
-        <div className="rounded-3xl border border-line bg-white p-3">
+        <div className="rounded-3xl border border-line bg-card p-3">
           <p className="mb-2 text-sm text-muted">{t.atHomeHelp}</p>
           <div className="flex flex-wrap gap-2">
             {all.map((m) => <Chip key={m} active={!!f.materials?.includes(m)} onClick={() => material(m)}>{materialLabel(lang, m)}</Chip>)}

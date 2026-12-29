@@ -218,6 +218,14 @@ export const en: Dict = {
   save: "Save",
   cancel: "Cancel",
 
+  playToday: "Shall we play today?",
+  worldOf: (name: string) => `${name}'s world`,
+  todayGames: (done: number, total: number) => `${done} of ${total} games today`,
+  weekStars: "Your week in stars",
+  freePlan: "Free",
+  play: { start: "Play step by step", close: "Close", next: "Next step", back: "Back", finish: "Finish", done: "You did it! 🎉", stepOf: (i: number, total: number) => `Step ${i} of ${total}` },
+  photo: { title: "Family photos", parent: "Your photo (mom or dad)", parentShort: "Me", add: "Upload photo", change: "Change photo", remove: "Remove", privacy: "Photos are private: they only show in your account.", error: "The photo could not be saved. Try another image (JPG or PNG)." },
+
   last7: "Last 7 days",
   week: (days: number, games: number, habits: number) =>
     `${n(days, "active day", "active days")} · ${n(games, "activity", "activities")} · ${n(habits, "habit", "habits")}`,

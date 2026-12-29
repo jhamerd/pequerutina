@@ -10,9 +10,12 @@ const PHOTOS = (process.env.GUIDE_PHOTOS ?? "").split(",");
 const VIDEOS = (process.env.GUIDE_VIDEOS ?? "").split(",");
 const ICONS = { encanto: Heart, normal: Meh, repetir: RotateCcw } as const;
 
+export const guideImage = (id: string) =>
+  FREE_IDS.includes(id) || PHOTOS.includes(id) ? `/guias/${id}.${PHOTOS.includes(id) ? "jpg" : "svg"}` : undefined;
+
 export function ActivityDetails({ activity: a }: { activity: Activity }) {
   const { t, lang } = useI18n();
-  const image = FREE_IDS.includes(a.id) || PHOTOS.includes(a.id) ? `/guias/${a.id}.${PHOTOS.includes(a.id) ? "jpg" : "svg"}` : undefined;
+  const image = guideImage(a.id);
   return (
     <>
       {VIDEOS.includes(a.id) ? (
@@ -32,7 +35,7 @@ export function ActivityDetails({ activity: a }: { activity: Activity }) {
         <h3 className="mb-1 font-extrabold">{t.stepsTitle}</h3>
         <ol className="space-y-2">
           {a.steps.map((s, i) => (
-            <li key={s} className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-sage text-sm font-extrabold">{i + 1}</span>{s}</li>
+            <li key={s} className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-sage text-on-primary text-sm font-extrabold">{i + 1}</span>{s}</li>
           ))}
         </ol>
       </div>

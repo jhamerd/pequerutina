@@ -19,7 +19,7 @@ export function ChildForm({ initial, onSave }: { initial?: Child; onSave: (c: Ch
     if (!name.trim() || months === null) return;
     onSave({ ...initial, id: initial?.id ?? newId(), name: name.trim(), birthDate: birth, gender, interests });
   };
-  const input = "mt-1 block min-h-12 w-full rounded-2xl border border-line bg-white px-4 font-normal";
+  const input = "mt-1 block min-h-12 w-full rounded-2xl border border-line bg-card px-4 font-normal";
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -45,7 +45,7 @@ export function ChildForm({ initial, onSave }: { initial?: Child; onSave: (c: Ch
           ))}
         </div>
       </fieldset>
-      <button className="min-h-12 w-full rounded-full bg-sage font-extrabold">{initial ? t.saveChanges : t.start}</button>
+      <button className="min-h-12 w-full rounded-full bg-sage text-on-primary font-extrabold">{initial ? t.saveChanges : t.start}</button>
     </form>
   );
 }

@@ -34,8 +34,8 @@ export default function NuevaClave() {
       {ready && !done && (
         <form onSubmit={submit} className="space-y-3">
           <input type="password" required minLength={8} autoComplete="new-password" aria-label={t.newPassword} placeholder={t.passwordHint} value={password} onChange={(e) => setPassword(e.target.value)}
-            className="block min-h-12 w-full rounded-2xl border border-line bg-white px-4" />
-          <button className="min-h-12 w-full rounded-full bg-sage font-extrabold">{t.savePassword}</button>
+            className="block min-h-12 w-full rounded-2xl border border-line bg-card px-4" />
+          <button className="min-h-12 w-full rounded-full bg-sage text-on-primary font-extrabold">{t.savePassword}</button>
         </form>
       )}
       {problem && <p role="alert" className="text-sm">{authError(problem, lang)}</p>}

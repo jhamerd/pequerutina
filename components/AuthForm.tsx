@@ -41,7 +41,7 @@ export function AuthForm() {
   };
   const texts = { confirm: t.checkEmail, reset: t.resetSent, needEmail: t.needEmail, acceptFirst: t.acceptFirst };
   const msg = typeof problem === "string" ? texts[problem] : problem && authError(problem, lang);
-  const input = "block min-h-12 w-full rounded-2xl border border-line bg-white px-4";
+  const input = "block min-h-12 w-full rounded-2xl border border-line bg-card px-4";
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
@@ -56,7 +56,7 @@ export function AuthForm() {
             <span>{t.accept} <a className="underline" href="/terminos" target="_blank">{t.terms}</a> {t.and} <a className="underline" href="/privacidad" target="_blank">{t.privacy}</a>.</span>
           </label>
         )}
-        <button disabled={busy} className="min-h-12 w-full rounded-full bg-sage font-extrabold disabled:opacity-50">{signUp ? t.createAccount : t.logIn}</button>
+        <button disabled={busy} className="min-h-12 w-full rounded-full bg-sage text-on-primary font-extrabold disabled:opacity-50">{signUp ? t.createAccount : t.logIn}</button>
       </form>
       <div className="flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-line" />
@@ -67,7 +67,7 @@ export function AuthForm() {
         type="button"
         disabled={busy}
         onClick={signInWithGoogle}
-        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-white font-bold disabled:opacity-50"
+        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-card font-bold disabled:opacity-50"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />

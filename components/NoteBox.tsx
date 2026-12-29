@@ -12,7 +12,7 @@ export function NoteBox() {
   const submit = (e: FormEvent) => { e.preventDefault(); if (text.trim()) { addNote(text.trim()); setText(""); } };
   return (
     <>
-    <form onSubmit={submit} className="mt-5 rounded-3xl border border-line bg-white p-4">
+    <form onSubmit={submit} className="mt-5 rounded-3xl border border-line bg-card p-4">
       <label className="font-extrabold" htmlFor="nota">{t.todayNote}</label>
       <textarea id="nota" rows={2} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder={t.noteExample} className="mt-2 w-full rounded-2xl border border-line bg-cream p-3" />
       <button disabled={!text.trim()} className="min-h-10 rounded-full bg-sky px-5 font-bold disabled:opacity-50">{t.saveNote}</button>

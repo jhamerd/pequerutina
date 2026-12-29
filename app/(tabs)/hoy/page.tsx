@@ -6,8 +6,7 @@ import { useApp } from "@/components/AppProvider";
 import { FilterBar } from "@/components/Filters";
 import { NoteBox } from "@/components/NoteBox";
 import { Upsell } from "@/components/Upsell";
-import { PageTitle } from "@/components/ui";
-import { ageLabel } from "@/lib/dates";
+import { HoyHeader } from "@/components/HoyHeader";
 import { reason } from "@/lib/recommend";
 
 export default function Hoy() {
@@ -15,7 +14,7 @@ export default function Hoy() {
   const { t, lang } = useI18n();
   return (
     <>
-      <PageTitle title={t.todayWith(child.name)} sub={ageLabel(months, lang)} />
+      <HoyHeader />
       <FilterBar />
       <div className="space-y-4">
         {picks.map((a) => {

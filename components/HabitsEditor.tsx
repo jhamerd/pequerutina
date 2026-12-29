@@ -40,7 +40,7 @@ export function HabitsEditor() {
           <h3 className="mb-1 font-bold">{t.slots[s]}</h3>
           <ul className="space-y-1">
             {all.filter((h) => h.slot === s).map((h) => (
-              <li key={h.key} className="flex items-center gap-2 rounded-2xl border border-line bg-white px-3">
+              <li key={h.key} className="flex items-center gap-2 rounded-2xl border border-line bg-card px-3">
                 <label className="flex min-h-11 flex-1 items-center gap-3 text-sm">
                   <input type="checkbox" className="size-5 accent-sage" checked={!hidden.includes(h.key)} onChange={(e) => setVisible(h.key, e.target.checked)} />
                   {h.title}
@@ -53,7 +53,7 @@ export function HabitsEditor() {
           </ul>
         </div>
       ))}
-      {!premium ? <Upsell /> : <form onSubmit={add} className="space-y-2 rounded-3xl border border-line bg-white p-3">
+      {!premium ? <Upsell /> : <form onSubmit={add} className="space-y-2 rounded-3xl border border-line bg-card p-3">
         <label className="block font-bold" htmlFor="habito">{t.addFamilyHabit}</label>
         <input id="habito" maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t.habitExample} className="min-h-11 w-full rounded-2xl border border-line bg-cream px-3" />
         <div className="flex gap-2">
