@@ -11,7 +11,8 @@ export function PlayMode({ activity: a, onFinish, onClose }: { activity: Activit
   const ref = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState(0);
   const end = step === a.steps.length;
-  const image = guideImage(a.id);
+  const stepNum = Math.min(step + 1, a.steps.length);
+  const image = guideImage(`${a.id}-${stepNum}`) ?? guideImage(a.id);
   useEffect(() => { if (!ref.current?.open) ref.current?.showModal(); }, []);
   const next = () => {
     if (end) return onClose();
