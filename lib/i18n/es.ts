@@ -31,7 +31,7 @@ export const es = {
     const y = Math.floor(months / 12), m = months % 12;
     return [y ? n(y, "año", "años") : "", m || !y ? n(m, "mes", "meses") : ""].filter(Boolean).join(" y ");
   },
-  nav: { today: "Hoy", games: "Juegos", routine: "Rutina", progress: "Avance", profile: "Familia" },
+  nav: { today: "Hoy", games: "Dinámicas", routine: "Rutina", progress: "Avance", profile: "Familia" },
   language: "Idioma",
   automatic: "Automático (según tu dispositivo)",
 

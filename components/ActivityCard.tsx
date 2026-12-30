@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, ChevronDown, Clock, Play } from "lucide-react";
 import { slotByHour } from "@/lib/routine";
 import type { Activity, Slot } from "@/lib/types";
-import { ActivityDetails, RatingButtons } from "./ActivityDetails";
+import { ActivityDetails, guideImage, RatingButtons } from "./ActivityDetails";
 import { useApp } from "./AppProvider";
 import { PlayMode } from "./PlayMode";
 import { Chip } from "./ui";
@@ -21,16 +21,22 @@ export function ActivityCard({ activity: a }: { activity: Activity }) {
   const slot = routine.get(a.id);
   const [playing, setPlaying] = useState(false);
   const mark = () => toggle(key, slot ?? slotByHour(new Date().getHours()), a.id);
+  const photo = guideImage(a.id);
+  const thumb = !open && photo?.endsWith(".jpg") ? photo : null;
 
   return (
     <article className="overflow-hidden rounded-3xl border border-line bg-card shadow-sm">
-      <div className={`flex items-center gap-3 pr-4 text-night ${TINT[a.skill]}`}>
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex flex-1 items-start gap-3 p-4 text-left">
-          <span className="flex-1">
+      <div className={`flex items-center text-night ${thumb ? "gap-2 pr-3 sm:gap-3 sm:pr-4" : "gap-3 pr-4"} ${TINT[a.skill]}`}>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={`flex min-w-0 flex-1 items-start text-left ${thumb ? "gap-2.5 py-3.5 pl-3.5 pr-1 sm:gap-3 sm:p-4" : "gap-3 p-4"}`}>
+          {thumb && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={thumb} alt="" width={56} height={56} loading="lazy" className="size-14 shrink-0 self-center rounded-2xl object-cover ring-1 ring-black/10" />
+          )}
+          <span className="min-w-0 flex-1">
             <span className="text-xs font-extrabold uppercase tracking-wide">{t.skills[a.skill]}</span>
             <span className="block font-display text-xl font-extrabold leading-tight">{a.title}</span>
             <span className="block text-sm">{a.goal}</span>
-            <span className="mt-1 flex items-center gap-1 text-sm font-bold"><Clock size={14} aria-hidden />{a.duration} min · {t.energy[a.energy]}{slot && ` · ${t.inRoutine(t.slots[slot])}`}</span>
+            <span className="mt-1 flex items-center gap-1 text-sm font-bold"><Clock size={14} className="shrink-0" aria-hidden /><span className="truncate">{a.duration} min · {t.energy[a.energy]}{slot && ` · ${t.inRoutine(t.slots[slot])}`}</span></span>
           </span>
           <ChevronDown aria-hidden className={`mt-1 shrink-0 transition ${open ? "rotate-180" : ""}`} />
         </button>
