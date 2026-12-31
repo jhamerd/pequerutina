@@ -3,6 +3,8 @@ import { LangSelect, useI18n } from "@/components/LangProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Mail } from "lucide-react";
+import { COMPANY } from "@/lib/empresa";
 import { Upsell } from "@/components/Upsell";
 import { PhotoPicker } from "@/components/Avatar";
 import { PARENT } from "@/lib/fotos";
@@ -62,6 +64,13 @@ export default function Perfil() {
         </ul>
       ) : <p className="text-muted">{t.journalEmpty}</p>}
       <div className="mt-6"><LangSelect /></div>
+      <a
+        href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(t.feedback.subject)}`}
+        className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-card font-extrabold text-night"
+      >
+        <Mail size={18} aria-hidden />
+        {t.feedback.button}
+      </a>
       <BackupSection />
       <div className="mt-6 flex justify-between text-sm font-bold">
         <button type="button" className="text-danger underline" onClick={() => confirm(t.confirmDeleteProfile(child.name)) && deleteChild(child.id)}>{t.deleteProfile}</button>

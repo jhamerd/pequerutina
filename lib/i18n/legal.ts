@@ -4,7 +4,7 @@ import type { Lang } from "./index";
 const WHO = [COMPANY.name, `RUC ${COMPANY.ruc}`, COMPANY.address].filter(Boolean).join(", ");
 
 /** Cambia la fecha cuando cambie el texto: queda guardada con cada registro. */
-export const LEGAL_VERSION = "2026-12-29";
+export const LEGAL_VERSION = "2026-12-31";
 
 interface Doc { draft: string; title: string; sections: [heading: string, text: string][] }
 
@@ -17,7 +17,7 @@ export const LEGAL: Record<Lang, { privacy: Doc; terms: Doc }> = {
       sections: [
         ["Responsable", `${WHO}. Contacto para temas de datos: ${COMPANY.email}.`],
         ["Qué datos guardamos", "Tu correo y tu contraseña cifrada; de cada niño o niña: nombre, fecha de nacimiento, género (opcional), intereses, hábitos, rutina, calificaciones y notas que escribas. El idioma elegido y algunas preferencias quedan en tu navegador. Si decides subirlas: tu foto y la de tus peques, guardadas en un almacén privado que solo tu cuenta puede ver y que puedes borrar cuando quieras. Los logros que marques. Si activas los recordatorios: un identificador de tu celular para enviarlos, las horas que elijas, tu zona horaria y cuándo abriste la app por última vez. Si una familia invita a otra, anotamos quién invitó a quién."],
-        ["Para qué", "Solo para sugerir actividades según la edad y los gustos, y mostrar tu rutina y tu bitácora. No vendemos datos ni mostramos publicidad."],
+        ["Para qué", "Para sugerir actividades según la edad y los gustos, mostrar tu rutina y tu bitácora, y medir el uso de la app para mejorarla. No vendemos datos ni mostramos publicidad."],
         ["Datos de menores", "Solo una madre, padre o tutor mayor de edad puede registrarlos, y da su consentimiento al crear la cuenta. Puedes usar un apodo en vez del nombre."],
         ["Quién los procesa", "Los datos de la cuenta se guardan en Supabase, en servidores de Estados Unidos, y la app se aloja en Vercel. Esto implica una transferencia fuera de tu país. Si te suscribes, el pago lo procesa Mercado Pago: recibe tu correo de pago y los datos de la suscripción; nosotros no vemos ni guardamos tu tarjeta. Los recordatorios llegan a través del servicio de avisos de tu celular o navegador (Google, Apple, Mozilla o Microsoft) e incluyen el nombre o apodo de tu peque. Puedes desactivarlos en Familia."],
         ["Tus derechos", "Puedes ver, corregir y descargar tus datos desde la app, y borrarlos con «Eliminar mi cuenta». Para otras solicitudes (acceso, rectificación, cancelación y oposición) escribe a " + COMPANY.email + "."],
@@ -46,7 +46,7 @@ export const LEGAL: Record<Lang, { privacy: Doc; terms: Doc }> = {
       sections: [
         ["Responsável", `${WHO}. Contato sobre dados: ${COMPANY.email}.`],
         ["Quais dados guardamos", "Seu e-mail e sua senha criptografada; de cada criança: nome, data de nascimento, gênero (opcional), interesses, hábitos, rotina, avaliações e notas que você escrever. O idioma e algumas preferências ficam no seu navegador. Se você decidir enviá-las: sua foto e a das crianças, guardadas em um armazenamento privado que só a sua conta vê e que você pode apagar quando quiser. As conquistas que você marcar. Se ativar os lembretes: um identificador do seu celular para enviá-los, os horários que escolher, seu fuso horário e quando abriu o app pela última vez. Se uma família convidar outra, registramos quem convidou quem."],
-        ["Para quê", "Só para sugerir atividades conforme a idade e os gostos, e mostrar sua rotina e seu diário. Não vendemos dados nem exibimos publicidade."],
+        ["Para quê", "Para sugerir atividades conforme a idade e os gostos, mostrar sua rotina e seu diário, e medir o uso do app para melhorá-lo. Não vendemos dados nem exibimos publicidade."],
         ["Dados de crianças", "Somente mãe, pai ou responsável maior de idade pode registrá-los, e consente ao criar a conta. Você pode usar um apelido em vez do nome."],
         ["Quem processa", "Os dados da conta ficam no Supabase, em servidores nos Estados Unidos, e o app é hospedado na Vercel. Isso envolve transferência para fora do seu país. Se você assinar, o pagamento é processado pelo Mercado Pago: ele recebe seu e-mail de pagamento e os dados da assinatura; não vemos nem guardamos seu cartão. Os lembretes chegam pelo serviço de notificações do seu celular ou navegador (Google, Apple, Mozilla ou Microsoft) e incluem o nome ou apelido da criança. Você pode desativá-los em Família."],
         ["Seus direitos", "Você pode ver, corrigir e baixar seus dados no app, e apagá-los com “Excluir minha conta”. Para outros pedidos, escreva para " + COMPANY.email + "."],
@@ -75,7 +75,7 @@ export const LEGAL: Record<Lang, { privacy: Doc; terms: Doc }> = {
       sections: [
         ["Who is responsible", `${WHO}. Data contact: ${COMPANY.email}.`],
         ["What we store", "Your email and encrypted password; for each child: name, date of birth, gender (optional), interests, habits, routine, ratings and the notes you write. Your language and a few preferences stay in your browser. If you choose to upload them: your photo and your children's, kept in private storage that only your account can see and that you can delete at any time. The milestones you mark. If you turn on reminders: an identifier for your phone so we can send them, the times you choose, your time zone and when you last opened the app. If one family invites another, we record who invited whom."],
-        ["Why", "Only to suggest activities by age and interests, and to show your routine and journal. We don't sell data or show ads."],
+        ["Why", "To suggest activities by age and interests, show your routine and journal, and measure how the app is used to improve it. We don't sell data or show ads."],
         ["Children's data", "Only an adult parent or guardian may enter it, and consents when creating the account. You can use a nickname instead of a name."],
         ["Who processes it", "Account data is stored with Supabase on servers in the United States, and the app is hosted by Vercel. This involves a transfer outside your country. If you subscribe, Mercado Pago processes the payment: it receives your payment email and the subscription details; we never see or store your card. Reminders are delivered through your phone's or browser's notification service (Google, Apple, Mozilla or Microsoft) and include your child's name or nickname. You can turn them off under Family."],
         ["Your rights", "You can view, correct and download your data in the app, and erase it with “Delete my account”. For other requests, write to " + COMPANY.email + "."],

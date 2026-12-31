@@ -1,14 +1,31 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useI18n } from "@/components/LangProvider";
 import { PageTitle } from "@/components/ui";
 import { supabase } from "@/lib/store/supabase";
 
-/** Panel del dueño de la app (solo en español). La base de datos es la que decide quién puede entrar. */
+/** Panel del dueño de la app. La base de datos es la que decide quién puede entrar. */
 interface Overview {
   stats: { accounts: number; active_week: number; gifted: number; paying: number };
   users: { id: string; email: string; gift_until: string | null; subscribed: boolean }[];
   invites: { code: string; label: string; days: number | null; premium_until: string | null; max_uses: number; uses: number; active: boolean }[];
 }
+interface PilotRow {
+  id: string;
+  email: string;
+  registered_at: string;
+  w1: number;
+  w2: number;
+  w3: number;
+  w4: number;
+  last_played: string | null;
+}
+interface PilotData {
+  total_accounts: number;
+  week4_families: number;
+  accounts: PilotRow[];
+}
+const PILOT_GOAL = 10;
 type Duration = { days: number | null; until: string };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Lima" });
@@ -41,7 +58,10 @@ function DurationField({ value, onChange }: { value: Duration; onChange: (d: Dur
 }
 
 export default function Admin() {
+  const { t, locale } = useI18n();
   const [info, setInfo] = useState<Overview | null>(null);
+  const [pilot, setPilot] = useState<PilotData | null>(null);
+  const [pilotUnavailable, setPilotUnavailable] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
@@ -53,14 +73,18 @@ export default function Admin() {
   const [referral, setReferral] = useState<{ days: number; joined: number; rewarded: number } | null>(null);
   const [days, setDays] = useState(30);
 
+  const fmtDate = (iso: string) => new Date(iso.includes("T") ? iso : `${iso}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+
   const load = useCallback(async () => {
     if (!supabase) return setMsg("El panel necesita la app conectada a Supabase.");
     const { data, error } = await supabase.rpc("admin_overview");
     if (error) setMsg(error.message.includes("not_admin") ? "Tu cuenta no es administradora." : `No se pudo cargar: ${error.message}`);
     else {
       setInfo(data);
-      const r = await supabase.rpc("admin_referrals");
+      const [r, p] = await Promise.all([supabase.rpc("admin_referrals"), supabase.rpc("admin_pilot")]);
       if (r.data) { setReferral(r.data); setDays(r.data.days); }
+      if (p.data) { setPilot(p.data); setPilotUnavailable(false); }
+      else if (p.error) { setPilot(null); setPilotUnavailable(true); }
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -99,6 +123,43 @@ export default function Admin() {
               <div key={name} className="rounded-2xl border border-line bg-card p-3"><dt className="text-xs text-muted">{name}</dt><dd className="text-2xl font-extrabold">{n}</dd></div>
             ))}
           </dl>
+
+          <section aria-labelledby="pilot-heading" className={card}>
+            <h2 id="pilot-heading" className="text-lg font-extrabold">{t.pilot.title}</h2>
+            {pilotUnavailable ? (
+              <p className="text-sm text-muted">{t.pilot.pendingSql}</p>
+            ) : pilot ? (
+              <>
+                <div className="rounded-2xl bg-sun/30 p-3 text-night">
+                  <p className="text-xs font-bold uppercase tracking-wide">{t.pilot.goalLabel(PILOT_GOAL)}</p>
+                  <p className="mt-0.5 text-lg font-extrabold">{t.pilot.week4Goal(pilot.week4_families, PILOT_GOAL)}</p>
+                  <p className="mt-1 text-xs font-bold text-muted">{t.pilot.totalAccounts}: {pilot.total_accounts}</p>
+                </div>
+                {pilot.accounts.length ? (
+                  <ul className="space-y-2">
+                    {pilot.accounts.map((u) => (
+                      <li key={u.id} className="space-y-2 rounded-2xl border border-line bg-cream/60 p-3 text-sm">
+                        <p className="break-all font-bold">{u.email}</p>
+                        <p className="text-xs text-muted">
+                          {t.pilot.registered}: {fmtDate(u.registered_at)} · {t.pilot.lastPlayed}: {u.last_played ? fmtDate(u.last_played) : t.pilot.never}
+                        </p>
+                        <div className="grid grid-cols-4 gap-1.5 text-center text-xs">
+                          {([u.w1, u.w2, u.w3, u.w4] as const).map((w, idx) => (
+                            <div key={idx} className={`rounded-xl border px-1 py-1.5 ${w > 0 ? "border-sage bg-sage/15 font-extrabold text-night" : "border-line bg-card text-muted"}`}>
+                              <span className="block text-[11px]">{t.pilot.weekShort(idx + 1)}</span>
+                              <span className="text-sm font-extrabold">{w}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted">{t.pilot.empty}</p>
+                )}
+              </>
+            ) : null}
+          </section>
 
           <form onSubmit={create} className={card}>
             <h2 className="text-lg font-extrabold">Crear enlace de invitación</h2>

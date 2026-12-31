@@ -12,7 +12,7 @@ const as = async (uid: string) => db.exec(`reset role; set request.uid = '${uid}
 beforeAll(async () => {
   await db.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb, email text, created_at timestamptz default now());
-    create function auth.uid() returns uuid language sql as $$ select current_setting('request.uid')::uuid $$;
+    create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
     grant usage on schema auth, public to authenticated;`);
   await db.exec(sql("schema.sql"));
   await db.exec(sql("seed.sql"));
@@ -179,7 +179,7 @@ it("planes: gratis ve parte del catálogo y un perfil; Premium, todo", async () 
   const C = "00000000-0000-0000-0000-00000000000c";
   await d.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb, email text, created_at timestamptz default now());
-    create function auth.uid() returns uuid language sql as $$ select current_setting('request.uid')::uuid $$;
+    create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
     grant usage on schema auth, public to authenticated;`);
   await d.exec(sql("instalar.sql"));
   await d.exec(sql("migracion-etapa11.sql")); // se puede repetir
@@ -216,3 +216,48 @@ it("libro de reclamaciones: numeración correlativa, plazo, sin lectura pública
   expect((await send("b@x.pe")).code.endsWith("000004")).toBe(true);
   await db.exec("reset role;");
 });
+
+it("piloto (etapa 18): solo el administrador lo ve, cuenta semanas 1-4 y no expone datos de niños", async () => {
+  const d = new PGlite();
+  const ADM = "00000000-0000-0000-0000-0000000000aa", USR = "00000000-0000-0000-0000-0000000000bb";
+  await d.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb, email text, created_at timestamptz default now());
+    create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
+    grant usage on schema auth, public to authenticated;`);
+  await d.exec(sql("instalar.sql"));
+  await d.exec(sql("migracion-etapa18.sql"));
+  await d.exec(sql("migracion-etapa18.sql")); // idempotente
+  await d.exec(`insert into auth.users (id, raw_user_meta_data, email, created_at) values
+    ('${ADM}', '{}', 'jhamerdlc@gmail.com', '2026-12-01T15:00:00Z'),
+    ('${USR}', '{}', 'familia@ejemplo.pe', '2026-12-01T15:00:00Z');
+    insert into public.app_admins (user_id) values ('${ADM}') on conflict do nothing;`);
+  const { rows } = await d.query<{ id: string }>(
+    `insert into public.children (user_id, name, birth_date, gender) values ('${USR}', 'SecretoNombre', '2023-05-01', 'nina') returning id`);
+  const kid = rows[0].id;
+  await d.exec(`insert into public.activity_logs (child_id, log_date, note) values ('${kid}', '2026-12-02', 'NotaPrivada');
+    insert into public.daily_routines (child_id, routine_date, item_key, slot, activity_id, completed) values
+      ('${kid}', '2026-12-01', 'act:torre-vasos', 'manana', 'torre-vasos', true),
+      ('${kid}', '2026-12-01', 'act:manitos', 'tarde', 'manitos', true),
+      ('${kid}', '2026-12-03', 'act:mural', 'tarde', 'mural', true),
+      ('${kid}', '2026-12-04', 'habit:dientes-am', 'manana', null, true),
+      ('${kid}', '2026-12-10', 'act:torre-vasos', 'manana', 'torre-vasos', true),
+      ('${kid}', '2026-12-23', 'act:manitos', 'tarde', 'manitos', true);`);
+
+  // Usuario no administrador es rechazado por la base de datos
+  await d.exec(`set request.uid = '${USR}'; set role authenticated;`);
+  await expect(d.query("select public.admin_pilot()")).rejects.toThrow(/not_admin/);
+
+  // Administrador obtiene métricas correctas sin nombres ni notas de niños
+  await d.exec(`reset role; set request.uid = '${ADM}'; set role authenticated;`);
+  const { rows: res } = await d.query<{ p: { total_accounts: number; week4_families: number; accounts: { email: string; w1: number; w2: number; w3: number; w4: number; last_played: string | null }[] } }>(
+    "select public.admin_pilot() p");
+  const pilot = res[0].p;
+  expect(pilot.total_accounts).toBe(2);
+  expect(pilot.week4_families).toBe(1);
+  const fam = pilot.accounts.find((a) => a.email === "familia@ejemplo.pe")!;
+  expect([fam.w1, fam.w2, fam.w3, fam.w4]).toEqual([2, 1, 0, 1]);
+  expect(fam.last_played).toBe("2026-12-23");
+  const raw = JSON.stringify(pilot);
+  expect(raw).not.toContain("SecretoNombre");
+  expect(raw).not.toContain("NotaPrivada");
+}, 30_000);
