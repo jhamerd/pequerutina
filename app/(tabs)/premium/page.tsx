@@ -47,6 +47,27 @@ export default function Premium() {
   return (
     <>
       <PageTitle title={t.pay.title} />
+      <section aria-labelledby="compare-heading" className="mb-5 overflow-hidden rounded-3xl border border-line bg-card shadow-sm">
+        <h2 id="compare-heading" className="border-b border-line bg-cream px-4 py-2.5 text-sm font-extrabold">{t.pay.compareTitle}</h2>
+        <table className="w-full table-fixed text-sm">
+          <thead>
+            <tr className="border-b border-line text-xs font-extrabold uppercase tracking-wide text-muted">
+              <th scope="col" className="px-3 py-2 text-left" />
+              <th scope="col" className="w-18 px-2 py-2 text-center">{t.pay.freeCol}</th>
+              <th scope="col" className="w-22 bg-sun/35 px-2 py-2 text-center text-night">{t.pay.premiumCol}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {t.pay.rows.map(([label, freeVal, premVal]) => (
+              <tr key={label}>
+                <th scope="row" className="px-3 py-2.5 text-left font-bold leading-snug">{label}</th>
+                <td className="px-2 py-2.5 text-center text-muted">{freeVal}</td>
+                <td className="bg-sun/20 px-2 py-2.5 text-center font-extrabold text-night">{premVal}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
       <ul className="mb-3 space-y-1">
         {t.pay.benefits.map((b) => <li key={b} className="flex items-center gap-2"><Check size={18} className="shrink-0 text-sage" aria-hidden />{b}</li>)}
       </ul>
